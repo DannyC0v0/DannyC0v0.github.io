@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#09090b" />
+  <title>ColorBook</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #fafafa;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    textarea, input { font-size: 16px !important; } /* Prevents iOS auto-zoom */
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="hidden min-h-screen flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-5">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight">ColorBook</h1>
+        <p class="text-sm text-zinc-400 mt-1">Sign in to sync your salon formulas & photos</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Email</label>
+          <input id="loginEmail" type="email" required autocomplete="email"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-zinc-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Password</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-zinc-500" />
+        </div>
+        <p id="loginError" class="text-xs text-red-400 hidden"></p>
+        <button type="submit" id="loginBtn"
+          class="w-full bg-white text-zinc-950 font-medium py-2.5 rounded-xl active:scale-[0.99] transition">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="appView" class="hidden max-w-lg mx-auto">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-zinc-950/90 backdrop-blur border-b border-zinc-800/80 px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <button id="backBtn" onclick="showClientList()" class="hidden text-zinc-400 hover:text-white pr-2 py-1 text-sm font-medium">
+          ← Clients
+        </button>
+        <h1 id="headerTitle" class="text-lg font-semibold tracking-tight">Clients</h1>
+      </div>
+      <button onclick="signOut()" class="text-xs text-zinc-400 hover:text-white px-2.5 py-1.5 rounded-lg border border-zinc-800">
+        Sign Out
+      </button>
+    </header>
+
+    <!-- CLIENT LIST SCREEN -->
+    <main id="clientListScreen" class="p-4 space-y-4">
+      <div class="flex gap-2">
+        <input id="searchInput" type="search" placeholder="Search client..." oninput="renderClients()"
+          class="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-600" />
+        <button onclick="promptNewClient()"
+          class="bg-white text-zinc-950 font-medium px-4 py-2.5 rounded-xl shrink-0 active:scale-95 transition">
+          + Client
+        </button>
+      </div>
+
+      <div id="loadingIndicator" class="text-center text-sm text-zinc-500 py-8">Loading...</div>
+      <div id="clientsContainer" class="space-y-2"></div>
+    </main>
+
+    <!-- CLIENT DETAIL & VISITS SCREEN -->
+    <section id="clientDetailScreen" class="hidden p-4 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="detailClientName" class="text-xl font-semibold"></h2>
+          <p id="detailVisitCount" class="text-xs text-zinc-400 mt-0.5"></p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="deleteCurrentClient()" class="text-xs text-red-400 px-3 py-2 rounded-xl border border-zinc-800 hover:bg-zinc-900">
+            Delete
+          </button>
+          <button onclick="openVisitModal()" class="bg-white text-zinc-950 text-sm font-medium px-4 py-2 rounded-xl active:scale-95 transition">
+            + Visit
+          </button>
+        </div>
+      </div>
+
+      <div id="visitsContainer" class="space-y-4"></div>
+    </section>
+  </div>
+
+  <!-- ADD / EDIT VISIT MODAL -->
+  <div id="visitModal" class="hidden fixed inset-0 z-30 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-2xl sm:rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="font-semibold text-base">New Visit</h3>
+        <button onclick="closeVisitModal()" class="text-zinc-400 hover:text-white text-sm px-2 py-1">Cancel</button>
+      </div>
+
+      <input type="hidden" id="editVisitId" />
+
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">Date</label>
+        <input id="visitDate" type="date"
+          class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-zinc-600" />
+      </div>
+
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">Color Formula & Notes</label>
+        <textarea id="visitNotes" rows="5" placeholder="Type your colors, ratios, developer, timing, or notes..."
+          class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-600"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Before Photo -->
+        <div class="space-y-1.5">
+          <span class="block text-xs text-zinc-400">Before Photo</span>
+          <label class="block relative aspect-square bg-zinc-950 border border-dashed border-zinc-700 rounded-xl overflow-hidden cursor-pointer flex items-center justify-center">
+            <img id="beforePreview" class="hidden w-full h-full object-cover" />
+            <span id="beforePlaceholder" class="text-xs text-zinc-500 text-center px-2">+ Tap to add</span>
+            <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelect(event, 'before')" />
+          </label>
+          <button type="button" id="clearBeforeBtn" onclick="clearPhoto('before')" class="hidden text-xs text-red-400">Remove</button>
+        </div>
+
+        <!-- After Photo -->
+        <div class="space-y-1.5">
+          <span class="block text-xs text-zinc-400">After Photo</span>
+          <label class="block relative aspect-square bg-zinc-950 border border-dashed border-zinc-700 rounded-xl overflow-hidden cursor-pointer flex items-center justify-center">
+            <img id="afterPreview" class="hidden w-full h-full object-cover" />
+            <span id="afterPlaceholder" class="text-xs text-zinc-500 text-center px-2">+ Tap to add</span>
+            <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelect(event, 'after')" />
+          </label>
+          <button type="button" id="clearAfterBtn" onclick="clearPhoto('after')" class="hidden text-xs text-red-400">Remove</button>
+        </div>
+      </div>
+
+      <button id="saveVisitBtn" onclick="saveVisit()"
+        class="w-full bg-white text-zinc-950 font-medium py-3 rounded-xl active:scale-[0.99] transition">
+        Save Visit
+      </button>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN PHOTO VIEWER -->
+  <div id="lightbox" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-40 bg-black/95 flex items-center justify-center p-4">
+    <img id="lightboxImg" class="max-w-full max-h-full rounded-lg object-contain" />
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://zaktvtxdinsglkqxavi.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_PSVqFMJnjehiBaQo-bVW1g_EiU_7Opx';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    let currentUser = null;
+    let clients = [];
+    let selectedClient = null;
+    let currentVisits = [];
+
+    // Photo state for modal
+    let pendingBeforeBlob = null;
+    let pendingAfterBlob = null;
+    let existingBeforePath = null;
+    let existingAfterPath = null;
+
+    // --- AUTHENTICATION ---
+    async function init() {
+      const { data: { session } } = await db.auth.getSession();
+      handleSession(session);
+
+      db.auth.onAuthStateChange((_event, session) => {
+        handleSession(session);
+      });
+    }
+
+    function handleSession(session) {
+      currentUser = session?.user ?? null;
+      if (currentUser) {
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        loadClients();
+      } else {
+        document.getElementById('appView').classList.add('hidden');
+        document.getElementById('loginView').classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    async function signOut() {
+      await db.auth.signOut();
+    }
+
+    // --- CLIENTS ---
+    async function loadClients() {
+      document.getElementById('loadingIndicator').classList.remove('hidden');
+      const { data, error } = await db
+        .from('clients')
+        .select('*')
+        .order('name', { ascending: true });
+
+      document.getElementById('loadingIndicator').classList.add('hidden');
+      if (error) return alert('Error loading clients: ' + error.message);
+      clients = data || [];
+      renderClients();
+    }
+
+    function renderClients() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filtered = clients.filter(c => c.name.toLowerCase().includes(q));
+      const container = document.getElementById('clientsContainer');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-center text-sm text-zinc-500 py-10">No clients found.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => `
+        <button onclick="openClient('${c.id}')"
+          class="w-full text-left bg-zinc-900/90 hover:bg-zinc-900 border border-zinc-800/80 rounded-xl px-4 py-3.5 flex items-center justify-between transition">
+          <span class="font-medium text-zinc-100">${escapeHtml(c.name)}</span>
+          <span class="text-zinc-500 text-sm">→</span>
+        </button>
+      `).join('');
+    }
+
+    async function promptNewClient() {
+      const name = prompt('Client name:');
+      if (!name || !name.trim()) return;
+
+      const { data, error } = await db
+        .from('clients')
+        .insert([{ name: name.trim(), user_id: currentUser.id }])
+        .select()
+        .single();
+
+      if (error) return alert('Could not add client: ' + error.message);
+      clients.push(data);
+      clients.sort((a, b) => a.name.localeCompare(b.name));
+      renderClients();
+      openClient(data.id);
+    }
+
+    async function openClient(clientId) {
+      selectedClient = clients.find(c => c.id === clientId);
+      if (!selectedClient) return;
+
+      document.getElementById('clientListScreen').classList.add('hidden');
+      document.getElementById('clientDetailScreen').classList.remove('hidden');
+      document.getElementById('backBtn').classList.remove('hidden');
+      document.getElementById('headerTitle').textContent = '';
+      document.getElementById('detailClientName').textContent = selectedClient.name;
+
+      await loadVisits(clientId);
+    }
+
+    function showClientList() {
+      selectedClient = null;
+      document.getElementById('clientDetailScreen').classList.add('hidden');
+      document.getElementById('clientListScreen').classList.remove('hidden');
+      document.getElementById('backBtn').classList.add('hidden');
+      document.getElementById('headerTitle').textContent = 'Clients';
+    }
+
+    async function deleteCurrentClient() {
+      if (!selectedClient) return;
+      if (!confirm(`Delete ${selectedClient.name} and all their visits?`)) return;
+
+      const paths = currentVisits.flatMap(v => [v.before_photo_path, v.after_photo_path]).filter(Boolean);
+      if (paths.length) await db.storage.from('salon-photos').remove(paths);
+
+      const { error } = await db.from('clients').delete().eq('id', selectedClient.id);
+      if (error) return alert('Error deleting client: ' + error.message);
+
+      clients = clients.filter(c => c.id !== selectedClient.id);
+      renderClients();
+      showClientList();
+    }
+
+    // --- VISITS & SIGNED PHOTO URLS ---
+    async function loadVisits(clientId) {
+      const container = document.getElementById('visitsContainer');
+      container.innerHTML = `<p class="text-sm text-zinc-500 text-center py-8">Loading visits...</p>`;
+
+      const { data, error } = await db
+        .from('visits')
+        .select('*')
+        .eq('client_id', clientId)
+        .order('visit_date', { ascending: false })
+        .order('created_at', { ascending: false });
+
+      if (error) return alert('Error loading visits: ' + error.message);
+      currentVisits = data || [];
+      document.getElementById('detailVisitCount').textContent =
+        `${currentVisits.length} ${currentVisits.length === 1 ? 'visit' : 'visits'}`;
+
+      if (currentVisits.length === 0) {
+        container.innerHTML = `<p class="text-sm text-zinc-500 text-center py-10">No visits logged yet. Tap "+ Visit" to add one.</p>`;
+        return;
+      }
+
+      const allPaths = currentVisits.flatMap(v => [v.before_photo_path, v.after_photo_path]).filter(Boolean);
+      const urlMap = {};
+      if (allPaths.length > 0) {
+        const { data: signedData } = await db.storage.from('salon-photos').createSignedUrls(allPaths, 3600);
+        if (signedData) {
+          signedData.forEach(item => { if (item.signedUrl) urlMap[item.path] = item.signedUrl; });
+        }
+      }
+
+      container.innerHTML = currentVisits.map(v => {
+        const beforeUrl = v.before_photo_path ? urlMap[v.before_photo_path] : null;
+        const afterUrl = v.after_photo_path ? urlMap[v.after_photo_path] : null;
+        const hasPhotos = beforeUrl || afterUrl;
+
+        return `
+          <article class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-zinc-400">${formatDate(v.visit_date)}</span>
+              <div class="flex gap-3 text-xs">
+                <button onclick="openVisitModal('${v.id}')" class="text-zinc-300 hover:text-white">Edit</button>
+                <button onclick="deleteVisit('${v.id}')" class="text-red-400">Delete</button>
+              </div>
+            </div>
+
+            ${v.formula_notes ? `<p class="text-sm text-zinc-100 whitespace-pre-wrap leading-relaxed">${escapeHtml(v.formula_notes)}</p>` : ''}
+
+            ${hasPhotos ? `
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                ${beforeUrl ? `
+                  <div>
+                    <span class="block text-[11px] text-zinc-500 mb-1">Before</span>
+                    <img src="${beforeUrl}" onclick="openLightbox('${beforeUrl}')"
+                      class="w-full aspect-square object-cover rounded-xl border border-zinc-800 cursor-pointer" />
+                  </div>` : ''}
+                ${afterUrl ? `
+                  <div>
+                    <span class="block text-[11px] text-zinc-500 mb-1">After</span>
+                    <img src="${afterUrl}" onclick="openLightbox('${afterUrl}')"
+                      class="w-full aspect-square object-cover rounded-xl border border-zinc-800 cursor-pointer" />
+                  </div>` : ''}
+              </div>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // --- MODAL & PHOTO COMPRESSION ---
+    async function openVisitModal(visitId = null) {
+      pendingBeforeBlob = null;
+      pendingAfterBlob = null;
+      existingBeforePath = null;
+      existingAfterPath = null;
+
+      resetPhotoUI('before');
+      resetPhotoUI('after');
+
+      if (visitId) {
+        const visit = currentVisits.find(v => v.id === visitId);
+        document.getElementById('modalTitle').textContent = 'Edit Visit';
+        document.getElementById('editVisitId').value = visit.id;
+        document.getElementById('visitDate').value = visit.visit_date;
+        document.getElementById('visitNotes').value = visit.formula_notes || '';
+        existingBeforePath = visit.before_photo_path;
+        existingAfterPath = visit.after_photo_path;
+
+        if (existingBeforePath) {
+          const { data } = await db.storage.from('salon-photos').createSignedUrl(existingBeforePath, 3600);
+          if (data?.signedUrl) setPhotoPreview('before', data.signedUrl);
+        }
+        if (existingAfterPath) {
+          const { data } = await db.storage.from('salon-photos').createSignedUrl(existingAfterPath, 3600);
+          if (data?.signedUrl) setPhotoPreview('after', data.signedUrl);
+        }
+      } else {
+        document.getElementById('modalTitle').textContent = 'New Visit';
+        document.getElementById('editVisitId').value = '';
+        document.getElementById('visitDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('visitNotes').value = '';
+      }
+
+      document.getElementById('visitModal').classList.remove('hidden');
+    }
+
+    function closeVisitModal() {
+      document.getElementById('visitModal').classList.add('hidden');
+    }
+
+    async function handlePhotoSelect(event, type) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const compressedBlob = await compressImage(file, 1200, 0.8);
+      if (type === 'before') pendingBeforeBlob = compressedBlob;
+      if (type === 'after') pendingAfterBlob = compressedBlob;
+      setPhotoPreview(type, URL.createObjectURL(compressedBlob));
+    }
+
+    function setPhotoPreview(type, url) {
+      const img = document.getElementById(`${type}Preview`);
+      img.src = url;
+      img.classList.remove('hidden');
+      document.getElementById(`${type}Placeholder`).classList.add('hidden');
+      document.getElementById(`clear${type.charAt(0).toUpperCase() + type.slice(1)}Btn`).classList.remove('hidden');
+    }
+
+    function clearPhoto(type) {
+      if (type === 'before') { pendingBeforeBlob = null; existingBeforePath = null; }
+      if (type === 'after') { pendingAfterBlob = null; existingAfterPath = null; }
+      resetPhotoUI(type);
+    }
+
+    function resetPhotoUI(type) {
+      const img = document.getElementById(`${type}Preview`);
+      img.src = '';
+      img.classList.add('hidden');
+      document.getElementById(`${type}Placeholder`).classList.remove('hidden');
+      document.getElementById(`clear${type.charAt(0).toUpperCase() + type.slice(1)}Btn`).classList.add('hidden');
+    }
+
+    function compressImage(file, maxDim, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveVisit() {
+      const btn = document.getElementById('saveVisitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const editId = document.getElementById('editVisitId').value;
+        const visitDate = document.getElementById('visitDate').value;
+        const formulaNotes = document.getElementById('visitNotes').value.trim();
+
+        let beforePath = existingBeforePath;
+        let afterPath = existingAfterPath;
+
+        if (pendingBeforeBlob) {
+          const fileName = `${currentUser.id}/${Date.now()}_before.jpg`;
+          const { error } = await db.storage.from('salon-photos').upload(fileName, pendingBeforeBlob, { contentType: 'image/jpeg' });
+          if (error) throw error;
+          beforePath = fileName;
+        }
+
+        if (pendingAfterBlob) {
+          const fileName = `${currentUser.id}/${Date.now()}_after.jpg`;
+          const { error } = await db.storage.from('salon-photos').upload(fileName, pendingAfterBlob, { contentType: 'image/jpeg' });
+          if (error) throw error;
+          afterPath = fileName;
+        }
+
+        const payload = {
+          user_id: currentUser.id,
+          client_id: selectedClient.id,
+          visit_date: visitDate,
+          formula_notes: formulaNotes,
+          before_photo_path: beforePath,
+          after_photo_path: afterPath
+        };
+
+        if (editId) {
+          const { error } = await db.from('visits').update(payload).eq('id', editId);
+          if (error) throw error;
+        } else {
+          const { error } = await db.from('visits').insert([payload]);
+          if (error) throw error;
+        }
+
+        closeVisitModal();
+        await loadVisits(selectedClient.id);
+      } catch (err) {
+        alert('Error saving visit: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Visit';
+      }
+    }
+
+    async function deleteVisit(visitId) {
+      if (!confirm('Delete this visit?')) return;
+      const visit = currentVisits.find(v => v.id === visitId);
+      const paths = [visit?.before_photo_path, visit?.after_photo_path].filter(Boolean);
+      if (paths.length) await db.storage.from('salon-photos').remove(paths);
+
+      const { error } = await db.from('visits').delete().eq('id', visitId);
+      if (error) return alert('Error deleting visit: ' + error.message);
+      await loadVisits(selectedClient.id);
+    }
+
+    // --- HELPERS ---
+    function openLightbox(url) {
+      document.getElementById('lightboxImg').src = url;
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-');
+      return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    init();
+  </script>
+</body>
+</html>
