@@ -183,10 +183,10 @@
           class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-zinc-600" />
       </div>
 
-      <div class="space-y-2">
+      <div class="space-y-2.5">
         <div class="flex items-center justify-between">
-          <label class="block text-xs text-zinc-400">Color Formula & Notes</label>
-          <span class="text-[11px] text-zinc-500">Auto-snaps barcode</span>
+          <label class="block text-xs text-zinc-400">Colour Mixer &amp; Formula Notes</label>
+          <span class="text-[11px] text-zinc-500">Scan or pick &amp; tap More</span>
         </div>
 
         <div class="flex gap-2">
@@ -201,6 +201,33 @@
           <button type="button" id="openBarcodeDbBtn"
             class="bg-zinc-900 hover:bg-zinc-800 text-red-400 text-xs font-medium px-3 py-2.5 rounded-xl border border-zinc-800 shrink-0 active:scale-95 transition">
             Del DB
+          </button>
+        </div>
+
+        <!-- Multi-Shade Colour Mixer Bowl -->
+        <div id="colourMixerBox" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-zinc-200">Colour Mixer</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="mixerAddMoreBtn"
+                class="text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white px-2.5 py-1 rounded-lg border border-zinc-700">
+                + More
+              </button>
+              <button type="button" id="mixerClearBtn" class="hidden text-xs text-zinc-400 hover:text-white">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <div id="mixerItemsList" class="space-y-2">
+            <p id="mixerEmptyHint" class="text-xs text-zinc-500 py-1">
+              Scan a tube or tap <span class="text-zinc-300 font-medium">+ More</span> to add shades and pick % for each.
+            </p>
+          </div>
+
+          <button type="button" id="mixerApplyBtn"
+            class="hidden w-full bg-white text-zinc-950 font-semibold text-xs py-2.5 rounded-xl active:scale-[0.99] transition">
+            Send Mix to Notes
           </button>
         </div>
 
@@ -349,11 +376,15 @@
 
         <div class="flex gap-2 pt-1">
           <button type="button" id="swatchCloseBtn"
-            class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-zinc-200 font-medium text-sm">
+            class="py-2.5 px-3 rounded-xl bg-zinc-800 text-zinc-200 font-medium text-sm">
             Close
           </button>
+          <button type="button" id="swatchMoreBtn"
+            class="flex-1 py-2.5 px-3 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white font-semibold text-sm">
+            + More
+          </button>
           <button type="button" id="swatchAddBtn"
-            class="flex-1 py-2.5 rounded-xl bg-white text-zinc-950 font-semibold text-sm">
+            class="flex-1 py-2.5 px-3 rounded-xl bg-white text-zinc-950 font-semibold text-sm">
             Add to Formula
           </button>
         </div>
@@ -589,6 +620,8 @@
       resetPhotoUI('before');
       resetPhotoUI('after');
 
+      if (window.resetColourMixer) window.resetColourMixer();
+
       if (visitId) {
         const visit = currentVisits.find(v => v.id === visitId);
         document.getElementById('modalTitle').textContent = 'Edit Visit';
@@ -755,7 +788,7 @@
       return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // --- SHISEIDO SHADES, SWATCH MODAL, AUTO-SNAP SCANNER & BARCODE DB ---
+    // --- SHISEIDO SHADES, COLOUR MIXER, SWATCH MODAL, SCANNER & BARCODE DB ---
     (() => {
       const SHADES = [
         { group: 'Enrich Grey Coverage', code: '2945431', name: 'Primience CB 6', tone: 'Cool Brown · Lv 6 (Grey)', hex: '#4b433d', light: false },
@@ -840,7 +873,16 @@
       const customGrams = document.getElementById('swatchCustomGrams');
       const devSelect = document.getElementById('swatchDevSelect');
       const gramBtns = [...document.querySelectorAll('#swatchGramBtns button')];
+
+      const mixerItemsList = document.getElementById('mixerItemsList');
+      const mixerEmptyHint = document.getElementById('mixerEmptyHint');
+      const mixerAddMoreBtn = document.getElementById('mixerAddMoreBtn');
+      const mixerClearBtn = document.getElementById('mixerClearBtn');
+      const mixerApplyBtn = document.getElementById('mixerApplyBtn');
+
       let activeShade = null;
+      let mixerItems = [];
+      let mixerSeq = 1;
 
       function populateShadeSelect(targetSelect, defaultPlaceholder) {
         targetSelect.innerHTML = `<option value="">${defaultPlaceholder}</option>`;
@@ -862,6 +904,109 @@
 
       populateShadeSelect(selectEl, '+ Pick a colour tube...');
       populateShadeSelect(linkSelectEl, 'Select shade to link & save...');
+
+      function renderMixer() {
+        if (mixerItems.length === 0) {
+          mixerItemsList.innerHTML = `<p id="mixerEmptyHint" class="text-xs text-zinc-500 py-1">Scan a tube or tap <span class="text-zinc-300 font-medium">+ More</span> to add shades and pick % for each.</p>`;
+          mixerClearBtn.classList.add('hidden');
+          mixerApplyBtn.classList.add('hidden');
+          return;
+        }
+
+        mixerClearBtn.classList.remove('hidden');
+        mixerApplyBtn.classList.remove('hidden');
+
+        mixerItemsList.innerHTML = mixerItems.map(item => `
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background:${item.hex}"></span>
+                <span class="text-xs font-semibold text-zinc-100 truncate">${escapeHtml(item.name)}</span>
+              </div>
+              <button type="button" data-mix-remove="${item.id}" class="mix-remove-btn text-[11px] text-red-400 hover:text-red-300 px-1.5">
+                Remove
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1">
+                <input type="number" min="1" max="300" value="${item.grams}" data-mix-grams="${item.id}"
+                  class="mix-grams-input w-14 bg-transparent text-xs text-white focus:outline-none" />
+                <span class="text-[11px] text-zinc-500">g</span>
+              </div>
+              <select data-mix-dev="${item.id}"
+                class="mix-dev-select flex-1 min-w-0 bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1 text-xs text-white focus:outline-none">
+                <option value="" ${item.dev === '' ? 'selected' : ''}>No %</option>
+                <option value="3% Dev" ${item.dev === '3% Dev' ? 'selected' : ''}>3% Dev</option>
+                <option value="6% Dev" ${item.dev === '6% Dev' ? 'selected' : ''}>6% Dev</option>
+                <option value="9% Dev" ${item.dev === '9% Dev' ? 'selected' : ''}>9% Dev</option>
+              </select>
+            </div>
+          </div>
+        `).join('');
+
+        mixerItemsList.querySelectorAll('.mix-grams-input').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const target = mixerItems.find(x => x.id === Number(inp.dataset.mixGrams));
+            if (target) target.grams = Math.max(1, Number(inp.value) || 0);
+          });
+        });
+
+        mixerItemsList.querySelectorAll('.mix-dev-select').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const target = mixerItems.find(x => x.id === Number(sel.dataset.mixDev));
+            if (target) target.dev = sel.value;
+          });
+        });
+
+        mixerItemsList.querySelectorAll('.mix-remove-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const remId = Number(btn.dataset.mixRemove);
+            mixerItems = mixerItems.filter(x => x.id !== remId);
+            renderMixer();
+          });
+        });
+      }
+
+      function addShadeToMixer(shade, gramsVal = 30, devVal = '6% Dev') {
+        if (!shade) return;
+        mixerItems.push({
+          id: mixerSeq++,
+          name: shade.name,
+          hex: shade.hex,
+          grams: Math.max(1, Number(gramsVal) || 30),
+          dev: devVal ?? '6% Dev'
+        });
+        renderMixer();
+      }
+
+      window.resetColourMixer = function () {
+        mixerItems = [];
+        renderMixer();
+      };
+
+      mixerAddMoreBtn.addEventListener('click', () => {
+        const idx = selectEl.value !== '' ? Number(selectEl.value) : 0;
+        addShadeToMixer(SHADES[idx], 30, devSelect.value);
+      });
+
+      mixerClearBtn.addEventListener('click', () => {
+        mixerItems = [];
+        renderMixer();
+      });
+
+      mixerApplyBtn.addEventListener('click', () => {
+        if (mixerItems.length === 0) return;
+        const lines = mixerItems.map(item => {
+          const g = item.grams ? `${item.grams}g` : '';
+          const dev = item.dev ? ` + ${item.dev}` : '';
+          return `${item.name} ${g}${dev}`.trim();
+        });
+        const block = lines.join('\n');
+        const notesEl = document.getElementById('visitNotes');
+        notesEl.value = notesEl.value ? `${notesEl.value}\n${block}` : block;
+        mixerItems = [];
+        renderMixer();
+      });
 
       function openSwatchForIndex(idx) {
         const shade = SHADES[idx];
@@ -907,6 +1052,12 @@
 
       document.getElementById('swatchCloseBtn').addEventListener('click', closeSwatch);
       backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeSwatch(); });
+
+      document.getElementById('swatchMoreBtn').addEventListener('click', () => {
+        if (!activeShade) return;
+        addShadeToMixer(activeShade, customGrams.value, devSelect.value);
+        closeSwatch();
+      });
 
       document.getElementById('swatchAddBtn').addEventListener('click', () => {
         if (!activeShade) return;
