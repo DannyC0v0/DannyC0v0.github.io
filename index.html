@@ -928,7 +928,6 @@
             { fps: 12, qrbox: { width: 260, height: 140 } },
             async (decodedText) => {
               if (!isScanning) return;
-              // Instant auto-snap: stop camera immediately on first read
               isScanning = false;
               const code = (decodedText || '').trim();
               await stopScanner();
@@ -944,14 +943,19 @@
 
       async function handleScannedCode(code) {
         if (!code) return;
+        pendingScannedBarcode = null;
+        linkBarcodeBox.classList.add('hidden');
         scannerStatus.textContent = `Snapped: ${code}`;
 
-        // 1. Check Supabase shade_barcodes table
-        const { data: row } = await db
+        const { data: row, error } = await db
           .from('shade_barcodes')
           .select('shade_code, shade_name')
           .eq('barcode', code)
           .maybeSingle();
+
+        if (error) {
+          scannerStatus.textContent = `DB error: ${error.message}`;
+        }
 
         let matchedIndex = -1;
         if (row) {
@@ -960,7 +964,6 @@
             s.code === row.shade_code
           );
         }
-        // 2. Fallback check against order product code
         if (matchedIndex === -1) {
           matchedIndex = SHADES.findIndex(s => s.code === code);
         }
@@ -971,7 +974,6 @@
           return;
         }
 
-        // 3. Unknown barcode -> prompt to link & save
         pendingScannedBarcode = code;
         scannedCodeLabel.textContent = code;
         linkBarcodeBox.classList.remove('hidden');
@@ -983,7 +985,11 @@
         await stopScanner();
         scannerBackdrop.classList.remove('open');
       });
-      document.getElementById('rescanBtn').addEventListener('click', startScanner);
+      document.getElementById('rescanBtn').addEventListener('click', async () => {
+        pendingScannedBarcode = null;
+        linkBarcodeBox.classList.add('hidden');
+        await startScanner();
+      });
 
       document.getElementById('saveBarcodeLinkBtn').addEventListener('click', async () => {
         if (!pendingScannedBarcode || linkSelectEl.value === '') return;
