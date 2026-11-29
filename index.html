@@ -9,6 +9,7 @@
   <title>ColorBook</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     body {
       background-color: #09090b;
@@ -18,11 +19,10 @@
     }
     textarea, input, select { font-size: 16px !important; } /* Prevents iOS auto-zoom */
 
-    /* Large Colour Swatch Popup */
-    #swatchModalBackdrop {
+    #swatchModalBackdrop, #scannerModalBackdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.85);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -30,7 +30,7 @@
       padding: 16px;
       z-index: 60;
     }
-    #swatchModalBackdrop.open {
+    #swatchModalBackdrop.open, #scannerModalBackdrop.open {
       display: flex;
     }
     .swatch-card {
@@ -76,6 +76,10 @@
       font-size: 13px;
       opacity: 0.92;
       margin-top: 4px;
+    }
+    #qrReader video {
+      border-radius: 14px;
+      width: 100% !important;
     }
   </style>
 </head>
@@ -133,6 +137,7 @@
           + Client
         </button>
       </div>
+
       <div id="loadingIndicator" class="text-center text-sm text-zinc-500 py-8">Loading...</div>
       <div id="clientsContainer" class="space-y-2"></div>
     </main>
@@ -177,13 +182,23 @@
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <label class="block text-xs text-zinc-400">Color Formula & Notes</label>
-          <span class="text-[11px] text-zinc-500">Tap dropdown for big swatch</span>
+          <span class="text-[11px] text-zinc-500">Auto-snaps barcode</span>
         </div>
 
-        <select id="shiseidoShadeSelect" aria-label="Pick Shiseido shade"
-          class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-zinc-600">
-          <option value="">+ Pick a colour tube from order...</option>
-        </select>
+        <div class="flex gap-2">
+          <select id="shiseidoShadeSelect" aria-label="Pick Shiseido shade"
+            class="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-zinc-600">
+            <option value="">+ Pick a colour tube...</option>
+          </select>
+          <button type="button" id="openScannerBtn"
+            class="bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-medium px-3.5 py-2.5 rounded-xl border border-zinc-700 shrink-0 active:scale-95 transition">
+            Scan
+          </button>
+          <button type="button" id="openBarcodeDbBtn"
+            class="bg-zinc-900 hover:bg-zinc-800 text-red-400 text-xs font-medium px-3 py-2.5 rounded-xl border border-zinc-800 shrink-0 active:scale-95 transition">
+            Del DB
+          </button>
+        </div>
 
         <textarea id="visitNotes" rows="5" placeholder="Type your colors, ratios, developer, timing, or notes..."
           class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-600"></textarea>
@@ -219,6 +234,60 @@
     </div>
   </div>
 
+  <!-- AUTO-SNAP BARCODE SCANNER MODAL -->
+  <div id="scannerModalBackdrop" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-base">Scan Box Barcode</h3>
+          <p class="text-xs text-zinc-400">Point camera at barcode — snaps automatically</p>
+        </div>
+        <button type="button" id="closeScannerBtn" class="text-zinc-400 hover:text-white text-sm px-2.5 py-1">Close</button>
+      </div>
+
+      <div id="qrReader" class="w-full bg-zinc-950 rounded-xl overflow-hidden min-h-[220px]"></div>
+      <p id="scannerStatus" class="text-xs text-zinc-400 text-center">Starting camera...</p>
+
+      <!-- Shown if a scanned barcode isn't in shade_barcodes yet -->
+      <div id="linkBarcodeBox" class="hidden bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2.5">
+        <div class="text-xs text-amber-300 font-medium">
+          New barcode: <span id="scannedCodeLabel" class="font-mono"></span>
+        </div>
+        <select id="linkShadeSelect"
+          class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white focus:outline-none">
+          <option value="">Select shade to link &amp; save...</option>
+        </select>
+        <div class="flex gap-2">
+          <button type="button" id="rescanBtn"
+            class="flex-1 py-2 rounded-xl bg-zinc-800 text-zinc-200 text-xs font-medium">
+            Scan Again
+          </button>
+          <button type="button" id="saveBarcodeLinkBtn"
+            class="flex-1 py-2 rounded-xl bg-white text-zinc-950 text-xs font-semibold">
+            Save Barcode
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE BARCODE DB MODAL -->
+  <div id="barcodeDbBackdrop" onclick="if (event.target === this) closeBarcodeDbModal()"
+    class="hidden fixed inset-0 z-[65] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3 max-h-[82vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-base">Saved Barcodes (DB)</h3>
+          <p class="text-xs text-zinc-400">Delete saved barcode mappings from Supabase</p>
+        </div>
+        <button type="button" onclick="closeBarcodeDbModal()" class="text-zinc-400 hover:text-white text-sm px-2 py-1">Done</button>
+      </div>
+      <div id="barcodeDbList" class="overflow-y-auto space-y-2 pr-1">
+        <p class="text-xs text-zinc-500 text-center py-6">Loading...</p>
+      </div>
+    </div>
+  </div>
+
   <!-- BIG COLOUR SWATCH POPUP -->
   <div id="swatchModalBackdrop" role="dialog" aria-modal="true">
     <div class="swatch-card">
@@ -234,7 +303,7 @@
             <button type="button" data-g="10" class="py-2 rounded-xl border border-zinc-800 bg-zinc-950 text-sm font-semibold text-zinc-200">10g</button>
             <button type="button" data-g="15" class="py-2 rounded-xl border border-zinc-800 bg-zinc-950 text-sm font-semibold text-zinc-200">15g</button>
             <button type="button" data-g="20" class="py-2 rounded-xl border border-zinc-800 bg-zinc-950 text-sm font-semibold text-zinc-200">20g</button>
-            <button type="button" data-g="30" class="py-2 rounded-xl border border-white bg-white text-sm font-semibold text-zinc-950 active-gram">30g</button>
+            <button type="button" data-g="30" class="py-2 rounded-xl border border-white bg-white text-sm font-semibold text-zinc-950">30g</button>
             <button type="button" data-g="40" class="py-2 rounded-xl border border-zinc-800 bg-zinc-950 text-sm font-semibold text-zinc-200">40g</button>
           </div>
         </div>
@@ -281,13 +350,11 @@
     let selectedClient = null;
     let currentVisits = [];
 
-    // Photo state for modal
     let pendingBeforeBlob = null;
     let pendingAfterBlob = null;
     let existingBeforePath = null;
     let existingAfterPath = null;
 
-    // --- AUTHENTICATION ---
     async function init() {
       const { data: { session } } = await db.auth.getSession();
       handleSession(session);
@@ -334,7 +401,6 @@
       await db.auth.signOut();
     }
 
-    // --- CLIENTS ---
     async function loadClients() {
       document.getElementById('loadingIndicator').classList.remove('hidden');
       const { data, error } = await db
@@ -420,7 +486,6 @@
       showClientList();
     }
 
-    // --- VISITS & SIGNED PHOTO URLS ---
     async function loadVisits(clientId) {
       const container = document.getElementById('visitsContainer');
       container.innerHTML = `<p class="text-sm text-zinc-500 text-center py-8">Loading visits...</p>`;
@@ -663,7 +728,7 @@
       return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // --- SHISEIDO SHADE DROPDOWN & LARGE SWATCH POPUP ---
+    // --- SHISEIDO SHADES, SWATCH MODAL, AUTO-SNAP SCANNER & BARCODE DB ---
     (() => {
       const SHADES = [
         { group: 'Enrich Grey Coverage', code: '2945431', name: 'Primience CB 6', tone: 'Cool Brown · Lv 6 (Grey)', hex: '#4b433d', light: false },
@@ -690,7 +755,8 @@
         { group: 'Primience Cool', code: '2945410', name: 'Primience V 7', tone: 'Violet · Lv 7', hex: '#5d5066', light: false },
         { group: 'Primience Cool', code: '2945409', name: 'Primience V 9', tone: 'Violet · Lv 9', hex: '#82728d', light: false },
         { group: 'Primience Cool', code: '2945408', name: 'Primience V 11', tone: 'Violet · Lv 11', hex: '#ae9eba', light: true },
-        { group: 'Primience Cool', code: '2945400', name: 'Primience PA 11', tone: 'Pearl Ash · Lv 11', hex: '#b6b8be', light: true },
+        { group: 'Primience Cool', code: '2945401', name: 'Primience PA 9', tone: 'Platinum Ash · Lv 9', hex: '#9ea2ab', light: true },
+        { group: 'Primience Cool', code: '2945400', name: 'Primience PA 11', tone: 'Platinum Ash · Lv 11', hex: '#b6b8be', light: true },
         { group: 'Primience Cool', code: '2945405', name: 'Primience LA 7', tone: 'Lavender Ash · Lv 7', hex: '#595566', light: false },
         { group: 'Primience Cool', code: '2945404', name: 'Primience LA 9', tone: 'Lavender Ash · Lv 9', hex: '#7e798e', light: false },
         { group: 'Primience Cool', code: '2945403', name: 'Primience LA 11', tone: 'Lavender Ash · Lv 11', hex: '#aba6bc', light: true },
@@ -719,7 +785,7 @@
         { group: 'ULTIST', code: '3008143', name: 'PME UT IB/11', tone: 'ULTIST Indigo Blue · Lv 11', hex: '#95a6ba', light: true },
         { group: 'ULTIST', code: '93519', name: 'PME UT BG/9', tone: 'ULTIST Beige Greige · Lv 9', hex: '#8f8375', light: false },
         { group: 'ULTIST', code: '93535', name: 'PME UT BG/11', tone: 'ULTIST Beige Greige · Lv 11', hex: '#baae9f', light: true },
-        { group: 'ULTIST', code: '3008099', name: 'PME UT CB/7', tone: 'ULTIST Cool Brown · Lv 7', hex: '#5a5049', light: false },
+        { group: 'ULTIST', code: '3008099', name: 'PME UT CB/7', tone: 'ULTIST Cacao Brown · Lv 7', hex: '#5a5049', light: false },
         { group: 'ULTIST', code: '3008109', name: 'PME UT CB/9', tone: 'ULTIST Cool Brown · Lv 9', hex: '#7f736b', light: false },
         { group: 'ULTIST', code: '93502', name: 'PME UT CB/11', tone: 'ULTIST Cool Brown · Lv 11', hex: '#ab9e95', light: true },
         { group: 'ULTIST', code: '3008123', name: 'PME UT MP/9', tone: 'ULTIST Mauve Pink · Lv 9', hex: '#937380', light: false },
@@ -738,6 +804,7 @@
       ];
 
       const selectEl = document.getElementById('shiseidoShadeSelect');
+      const linkSelectEl = document.getElementById('linkShadeSelect');
       const backdrop = document.getElementById('swatchModalBackdrop');
       const banner = document.getElementById('swatchBanner');
       const groupTag = document.getElementById('swatchGroupTag');
@@ -748,20 +815,40 @@
       const gramBtns = [...document.querySelectorAll('#swatchGramBtns button')];
       let activeShade = null;
 
-      const groups = [...new Set(SHADES.map(s => s.group))];
-      groups.forEach(gName => {
-        const og = document.createElement('optgroup');
-        og.label = gName;
-        SHADES.forEach((shade, i) => {
-          if (shade.group === gName) {
-            const opt = document.createElement('option');
-            opt.value = i;
-            opt.textContent = `${shade.name} (${shade.tone.split('·')[0].trim()})`;
-            og.appendChild(opt);
-          }
+      function populateShadeSelect(targetSelect, defaultPlaceholder) {
+        targetSelect.innerHTML = `<option value="">${defaultPlaceholder}</option>`;
+        const groups = [...new Set(SHADES.map(s => s.group))];
+        groups.forEach(gName => {
+          const og = document.createElement('optgroup');
+          og.label = gName;
+          SHADES.forEach((shade, i) => {
+            if (shade.group === gName) {
+              const opt = document.createElement('option');
+              opt.value = i;
+              opt.textContent = `${shade.name} (${shade.tone.split('·')[0].trim()})`;
+              og.appendChild(opt);
+            }
+          });
+          targetSelect.appendChild(og);
         });
-        selectEl.appendChild(og);
-      });
+      }
+
+      populateShadeSelect(selectEl, '+ Pick a colour tube...');
+      populateShadeSelect(linkSelectEl, 'Select shade to link & save...');
+
+      function openSwatchForIndex(idx) {
+        const shade = SHADES[idx];
+        if (!shade) return;
+        activeShade = shade;
+        banner.style.background = `linear-gradient(155deg, ${shade.hex} 0%, #09090b 150%)`;
+        banner.classList.toggle('light-tone', Boolean(shade.light));
+        groupTag.textContent = shade.group;
+        bigName.textContent = shade.name;
+        metaEl.textContent = `#${shade.code} · ${shade.tone}`;
+        customGrams.value = '30';
+        setActiveGramBtn(30);
+        backdrop.classList.add('open');
+      }
 
       function setActiveGramBtn(val) {
         gramBtns.forEach(b => {
@@ -774,15 +861,7 @@
 
       selectEl.addEventListener('change', () => {
         if (selectEl.value === '') return;
-        activeShade = SHADES[Number(selectEl.value)];
-        banner.style.background = `linear-gradient(155deg, ${activeShade.hex} 0%, #09090b 150%)`;
-        banner.classList.toggle('light-tone', Boolean(activeShade.light));
-        groupTag.textContent = activeShade.group;
-        bigName.textContent = activeShade.name;
-        metaEl.textContent = `#${activeShade.code} · ${activeShade.tone}`;
-        customGrams.value = '30';
-        setActiveGramBtn(30);
-        backdrop.classList.add('open');
+        openSwatchForIndex(Number(selectEl.value));
       });
 
       gramBtns.forEach(btn => {
@@ -810,6 +889,168 @@
         const notesEl = document.getElementById('visitNotes');
         notesEl.value = notesEl.value ? `${notesEl.value}\n${line}` : line;
         closeSwatch();
+      });
+
+      // --- AUTO-SNAP BARCODE SCANNER ---
+      const scannerBackdrop = document.getElementById('scannerModalBackdrop');
+      const scannerStatus = document.getElementById('scannerStatus');
+      const linkBarcodeBox = document.getElementById('linkBarcodeBox');
+      const scannedCodeLabel = document.getElementById('scannedCodeLabel');
+      let qrScanner = null;
+      let isScanning = false;
+      let pendingScannedBarcode = null;
+
+      async function stopScanner() {
+        if (qrScanner && isScanning) {
+          try { await qrScanner.stop(); } catch (_) {}
+          try { await qrScanner.clear(); } catch (_) {}
+        }
+        isScanning = false;
+      }
+
+      async function startScanner() {
+        pendingScannedBarcode = null;
+        linkBarcodeBox.classList.add('hidden');
+        linkSelectEl.value = '';
+        scannerStatus.textContent = 'Starting camera — point at barcode...';
+        scannerBackdrop.classList.add('open');
+
+        await stopScanner();
+        if (!window.Html5Qrcode) {
+          scannerStatus.textContent = 'Scanner failed to load.';
+          return;
+        }
+
+        qrScanner = new window.Html5Qrcode('qrReader');
+        try {
+          await qrScanner.start(
+            { facingMode: 'environment' },
+            { fps: 12, qrbox: { width: 260, height: 140 } },
+            async (decodedText) => {
+              if (!isScanning) return;
+              // Instant auto-snap: stop camera immediately on first read
+              isScanning = false;
+              const code = (decodedText || '').trim();
+              await stopScanner();
+              await handleScannedCode(code);
+            },
+            () => {}
+          );
+          isScanning = true;
+        } catch (err) {
+          scannerStatus.textContent = 'Camera error: ' + (err?.message || err);
+        }
+      }
+
+      async function handleScannedCode(code) {
+        if (!code) return;
+        scannerStatus.textContent = `Snapped: ${code}`;
+
+        // 1. Check Supabase shade_barcodes table
+        const { data: row } = await db
+          .from('shade_barcodes')
+          .select('shade_code, shade_name')
+          .eq('barcode', code)
+          .maybeSingle();
+
+        let matchedIndex = -1;
+        if (row) {
+          matchedIndex = SHADES.findIndex(s =>
+            s.name.toLowerCase() === (row.shade_name || '').toLowerCase() ||
+            s.code === row.shade_code
+          );
+        }
+        // 2. Fallback check against order product code
+        if (matchedIndex === -1) {
+          matchedIndex = SHADES.findIndex(s => s.code === code);
+        }
+
+        if (matchedIndex !== -1) {
+          scannerBackdrop.classList.remove('open');
+          openSwatchForIndex(matchedIndex);
+          return;
+        }
+
+        // 3. Unknown barcode -> prompt to link & save
+        pendingScannedBarcode = code;
+        scannedCodeLabel.textContent = code;
+        linkBarcodeBox.classList.remove('hidden');
+        scannerStatus.textContent = 'Not in DB yet — pick a shade to save.';
+      }
+
+      document.getElementById('openScannerBtn').addEventListener('click', startScanner);
+      document.getElementById('closeScannerBtn').addEventListener('click', async () => {
+        await stopScanner();
+        scannerBackdrop.classList.remove('open');
+      });
+      document.getElementById('rescanBtn').addEventListener('click', startScanner);
+
+      document.getElementById('saveBarcodeLinkBtn').addEventListener('click', async () => {
+        if (!pendingScannedBarcode || linkSelectEl.value === '') return;
+        const chosen = SHADES[Number(linkSelectEl.value)];
+        const { error } = await db.from('shade_barcodes').upsert({
+          barcode: pendingScannedBarcode,
+          shade_code: chosen.code,
+          shade_name: chosen.name
+        });
+        if (error) return alert('Could not save barcode: ' + error.message);
+
+        const idx = Number(linkSelectEl.value);
+        scannerBackdrop.classList.remove('open');
+        openSwatchForIndex(idx);
+      });
+
+      // --- DELETE BARCODE DB MODAL ---
+      const barcodeDbBackdrop = document.getElementById('barcodeDbBackdrop');
+      const barcodeDbList = document.getElementById('barcodeDbList');
+
+      window.closeBarcodeDbModal = function () {
+        barcodeDbBackdrop.classList.add('hidden');
+      };
+
+      async function loadBarcodeDbRows() {
+        barcodeDbList.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">Loading...</p>`;
+        const { data, error } = await db
+          .from('shade_barcodes')
+          .select('barcode, shade_code, shade_name')
+          .order('shade_name', { ascending: true });
+
+        if (error) {
+          barcodeDbList.innerHTML = `<p class="text-xs text-red-400 text-center py-6">${escapeHtml(error.message)}</p>`;
+          return;
+        }
+        if (!data || data.length === 0) {
+          barcodeDbList.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">No saved barcodes in DB.</p>`;
+          return;
+        }
+
+        barcodeDbList.innerHTML = data.map(item => `
+          <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-medium text-zinc-100 truncate">${escapeHtml(item.shade_name)}</div>
+              <div class="text-xs font-mono text-zinc-400">${escapeHtml(item.barcode)}</div>
+            </div>
+            <button type="button" data-del-barcode="${escapeHtml(item.barcode)}"
+              class="del-barcode-btn text-xs font-semibold text-red-400 hover:text-red-300 px-3 py-1.5 rounded-lg border border-red-900/60 bg-red-950/30 shrink-0">
+              Delete
+            </button>
+          </div>
+        `).join('');
+
+        barcodeDbList.querySelectorAll('.del-barcode-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const bc = btn.getAttribute('data-del-barcode');
+            if (!confirm(`Delete barcode ${bc} from DB?`)) return;
+            const { error: delErr } = await db.from('shade_barcodes').delete().eq('barcode', bc);
+            if (delErr) return alert('Delete failed: ' + delErr.message);
+            await loadBarcodeDbRows();
+          });
+        });
+      }
+
+      document.getElementById('openBarcodeDbBtn').addEventListener('click', async () => {
+        barcodeDbBackdrop.classList.remove('hidden');
+        await loadBarcodeDbRows();
       });
     })();
 
