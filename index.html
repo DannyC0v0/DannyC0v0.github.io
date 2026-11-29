@@ -131,7 +131,11 @@
     <main id="clientListScreen" class="p-4 space-y-4">
       <div class="flex gap-2">
         <input id="searchInput" type="search" placeholder="Search client..." oninput="renderClients()"
-          class="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-600" />
+          class="flex-1 min-w-0 bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-600" />
+        <button type="button" id="homeBarcodesBtn"
+          class="bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-sm font-medium px-3.5 py-2.5 rounded-xl border border-zinc-800 shrink-0 active:scale-95 transition">
+          Barcodes
+        </button>
         <button onclick="promptNewClient()"
           class="bg-white text-zinc-950 font-medium px-4 py-2.5 rounded-xl shrink-0 active:scale-95 transition">
           + Client
@@ -283,6 +287,29 @@
         <button type="button" onclick="closeBarcodeDbModal()" class="text-zinc-400 hover:text-white text-sm px-2 py-1">Done</button>
       </div>
       <div id="barcodeDbList" class="overflow-y-auto space-y-2 pr-1">
+        <p class="text-xs text-zinc-500 text-center py-6">Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOMEPAGE BARCODE MANAGER MODAL -->
+  <div id="homeBarcodeModal" onclick="if (event.target === this) closeHomeBarcodeModal()"
+    class="hidden fixed inset-0 z-[65] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-base">Barcode DB</h3>
+          <p class="text-xs text-zinc-400">Scan to link new codes or delete saved ones</p>
+        </div>
+        <button type="button" onclick="closeHomeBarcodeModal()" class="text-zinc-400 hover:text-white text-sm px-2 py-1">Done</button>
+      </div>
+
+      <button type="button" id="homeScanNewBtn"
+        class="w-full bg-white text-zinc-950 font-semibold text-sm py-2.5 rounded-xl active:scale-[0.99] transition">
+        + Scan &amp; Save Barcode
+      </button>
+
+      <div id="homeBarcodeDbList" class="overflow-y-auto space-y-2 pr-1">
         <p class="text-xs text-zinc-500 text-center py-6">Loading...</p>
       </div>
     </div>
@@ -896,16 +923,21 @@
       const scannerStatus = document.getElementById('scannerStatus');
       const linkBarcodeBox = document.getElementById('linkBarcodeBox');
       const scannedCodeLabel = document.getElementById('scannedCodeLabel');
+      const homeBarcodeModal = document.getElementById('homeBarcodeModal');
+      const homeBarcodeDbList = document.getElementById('homeBarcodeDbList');
       let qrScanner = null;
       let isScanning = false;
+      let scanReadyAt = 0;
       let pendingScannedBarcode = null;
 
       async function stopScanner() {
-        if (qrScanner && isScanning) {
+        isScanning = false;
+        if (qrScanner) {
           try { await qrScanner.stop(); } catch (_) {}
           try { await qrScanner.clear(); } catch (_) {}
+          qrScanner = null;
         }
-        isScanning = false;
+        document.getElementById('qrReader').innerHTML = '';
       }
 
       async function startScanner() {
@@ -921,13 +953,15 @@
           return;
         }
 
-        qrScanner = new window.Html5Qrcode('qrReader');
+        scanReadyAt = Date.now() + 400;
+        qrScanner = new window.Html5Qrcode('qrReader', { verbose: false });
+
         try {
           await qrScanner.start(
             { facingMode: 'environment' },
             { fps: 12, qrbox: { width: 260, height: 140 } },
             async (decodedText) => {
-              if (!isScanning) return;
+              if (!isScanning || Date.now() < scanReadyAt) return;
               isScanning = false;
               const code = (decodedText || '').trim();
               await stopScanner();
@@ -968,9 +1002,14 @@
           matchedIndex = SHADES.findIndex(s => s.code === code);
         }
 
-        if (matchedIndex !== -1) {
+        if (matchedIndex !== -1 && selectedClient) {
           scannerBackdrop.classList.remove('open');
           openSwatchForIndex(matchedIndex);
+          return;
+        }
+
+        if (matchedIndex !== -1 && !selectedClient) {
+          scannerStatus.textContent = `Matched ${SHADES[matchedIndex].name} (${code}) — already in DB.`;
           return;
         }
 
@@ -1003,7 +1042,12 @@
 
         const idx = Number(linkSelectEl.value);
         scannerBackdrop.classList.remove('open');
-        openSwatchForIndex(idx);
+        if (!homeBarcodeModal.classList.contains('hidden')) {
+          await renderHomeBarcodeList();
+        }
+        if (selectedClient) {
+          openSwatchForIndex(idx);
+        }
       });
 
       // --- DELETE BARCODE DB MODAL ---
@@ -1057,6 +1101,61 @@
       document.getElementById('openBarcodeDbBtn').addEventListener('click', async () => {
         barcodeDbBackdrop.classList.remove('hidden');
         await loadBarcodeDbRows();
+      });
+
+      // --- HOMEPAGE BARCODE MANAGER MODAL ---
+      window.closeHomeBarcodeModal = function () {
+        homeBarcodeModal.classList.add('hidden');
+      };
+
+      async function renderHomeBarcodeList() {
+        homeBarcodeDbList.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">Loading...</p>`;
+        const { data, error } = await db
+          .from('shade_barcodes')
+          .select('barcode, shade_code, shade_name')
+          .order('shade_name', { ascending: true });
+
+        if (error) {
+          homeBarcodeDbList.innerHTML = `<p class="text-xs text-red-400 text-center py-6">${escapeHtml(error.message)}</p>`;
+          return;
+        }
+        if (!data || data.length === 0) {
+          homeBarcodeDbList.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">No saved barcodes yet.</p>`;
+          return;
+        }
+
+        homeBarcodeDbList.innerHTML = data.map(item => `
+          <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-medium text-zinc-100 truncate">${escapeHtml(item.shade_name)}</div>
+              <div class="text-xs font-mono text-zinc-400">${escapeHtml(item.barcode)}</div>
+            </div>
+            <button type="button" data-home-del="${escapeHtml(item.barcode)}"
+              class="home-del-btn text-xs font-semibold text-red-400 hover:text-red-300 px-3 py-1.5 rounded-lg border border-red-900/60 bg-red-950/30 shrink-0">
+              Delete
+            </button>
+          </div>
+        `).join('');
+
+        homeBarcodeDbList.querySelectorAll('.home-del-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const bc = btn.getAttribute('data-home-del');
+            if (!confirm(`Delete barcode ${bc} from DB?`)) return;
+            const { error: delErr } = await db.from('shade_barcodes').delete().eq('barcode', bc);
+            if (delErr) return alert('Delete failed: ' + delErr.message);
+            await renderHomeBarcodeList();
+          });
+        });
+      }
+
+      document.getElementById('homeBarcodesBtn').addEventListener('click', async () => {
+        homeBarcodeModal.classList.remove('hidden');
+        await renderHomeBarcodeList();
+      });
+
+      document.getElementById('homeScanNewBtn').addEventListener('click', async () => {
+        closeHomeBarcodeModal();
+        await startScanner();
       });
     })();
 
