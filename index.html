@@ -16,7 +16,67 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    textarea, input { font-size: 16px !important; } /* Prevents iOS auto-zoom */
+    textarea, input, select { font-size: 16px !important; } /* Prevents iOS auto-zoom */
+
+    /* Large Colour Swatch Popup */
+    #swatchModalBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    #swatchModalBackdrop.open {
+      display: flex;
+    }
+    .swatch-card {
+      width: 100%;
+      max-width: 400px;
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .swatch-banner {
+      height: 185px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+    .swatch-banner.light-tone {
+      color: #09090b;
+      text-shadow: none;
+    }
+    .swatch-pill-tag {
+      align-self: flex-start;
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      text-shadow: none;
+    }
+    .swatch-big-name {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .swatch-meta {
+      font-size: 13px;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body class="min-h-screen pb-20">
@@ -73,7 +133,6 @@
           + Client
         </button>
       </div>
-
       <div id="loadingIndicator" class="text-center text-sm text-zinc-500 py-8">Loading...</div>
       <div id="clientsContainer" class="space-y-2"></div>
     </main>
@@ -115,12 +174,20 @@
           class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-zinc-600" />
       </div>
 
-      <div>
-        <label class="block text-xs text-zinc-400 mb-1">Color Formula & Notes</label>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs text-zinc-400">Color Formula & Notes</label>
+          <span class="text-[11px] text-zinc-500">Tap dropdown for big swatch</span>
+        </div>
+
+        <select id="shiseidoShadeSelect" aria-label="Pick Shiseido shade"
+          class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-zinc-600">
+          <option value="">+ Pick a colour tube from order...</option>
+        </select>
+
         <textarea id="visitNotes" rows="5" placeholder="Type your colors, ratios, developer, timing, or notes..."
           class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-600"></textarea>
       </div>
-
       <div class="grid grid-cols-2 gap-3">
         <!-- Before Photo -->
         <div class="space-y-1.5">
@@ -149,6 +216,52 @@
         class="w-full bg-white text-zinc-950 font-medium py-3 rounded-xl active:scale-[0.99] transition">
         Save Visit
       </button>
+    </div>
+  </div>
+
+  <!-- BIG COLOUR SWATCH POPUP -->
+  <div id="swatchModalBackdrop" role="dialog" aria-modal="true">
+    <div class="swatch-card">
+      <div id="swatchBanner" class="swatch-banner">
+        <span id="swatchGroupTag" class="swatch-pill-tag">Group</span>
+        <div id="swatchBigName" class="swatch-big-name">Shade</div>
+        <div id="swatchMeta" class="swatch-meta">Code · Tone</div>
+      </div>
+      <div class="p-4 space-y-3.5">
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Grams</div>
+          <div class="grid grid-cols-5 gap-1.5" id="swatchGramBtns">
+            <button type="button" data-g="10" class="py-2 rounded-xl border border-zinc-800 bg-zinc-950 text-sm font-semibold text-zinc-200">10g</button>
+            <button type="button" data-g="15" class="py-2 rounded-xl border border-zinc-800 bg-zinc-950 text-sm font-semibold text-zinc-200">15g</button>
+            <button type="button" data-g="20" class="py-2 rounded-xl border border-zinc-800 bg-zinc-950 text-sm font-semibold text-zinc-200">20g</button>
+            <button type="button" data-g="30" class="py-2 rounded-xl border border-white bg-white text-sm font-semibold text-zinc-950 active-gram">30g</button>
+            <button type="button" data-g="40" class="py-2 rounded-xl border border-zinc-800 bg-zinc-950 text-sm font-semibold text-zinc-200">40g</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="number" id="swatchCustomGrams" value="30" min="1" max="200"
+            class="w-24 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-zinc-600" />
+          <select id="swatchDevSelect"
+            class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-zinc-600">
+            <option value="">No developer</option>
+            <option value="3% Dev">3% Developer</option>
+            <option value="6% Dev" selected>6% Developer</option>
+            <option value="9% Dev">9% Developer</option>
+          </select>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="swatchCloseBtn"
+            class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-zinc-200 font-medium text-sm">
+            Close
+          </button>
+          <button type="button" id="swatchAddBtn"
+            class="flex-1 py-2.5 rounded-xl bg-white text-zinc-950 font-semibold text-sm">
+            Add to Formula
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -374,7 +487,6 @@
         `;
       }).join('');
     }
-
     // --- MODAL & PHOTO COMPRESSION ---
     async function openVisitModal(visitId = null) {
       pendingBeforeBlob = null;
@@ -550,6 +662,156 @@
     function escapeHtml(str) {
       return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
+
+    // --- SHISEIDO SHADE DROPDOWN & LARGE SWATCH POPUP ---
+    (() => {
+      const SHADES = [
+        { group: 'Enrich Grey Coverage', code: '2945431', name: 'Primience CB 6', tone: 'Cool Brown · Lv 6 (Grey)', hex: '#4b433d', light: false },
+        { group: 'Enrich Grey Coverage', code: '2945430', name: 'Primience CB 7', tone: 'Cool Brown · Lv 7 (Grey)', hex: '#635850', light: false },
+        { group: 'Enrich Grey Coverage', code: '2945429', name: 'Primience CB 8', tone: 'Cool Brown · Lv 8 (Grey)', hex: '#7c6f65', light: false },
+        { group: 'Enrich Grey Coverage', code: '2945422', name: 'Primience NB 6', tone: 'Natural Brown · Lv 6 (Grey)', hex: '#52453b', light: false },
+        { group: 'Enrich Grey Coverage', code: '2945421', name: 'Primience NB 7', tone: 'Natural Brown · Lv 7 (Grey)', hex: '#6b5a4d', light: false },
+        { group: 'Enrich Grey Coverage', code: '2945420', name: 'Primience NB 8', tone: 'Natural Brown · Lv 8 (Grey)', hex: '#867262', light: false },
+        { group: 'Enrich Grey Coverage', code: '2945427', name: 'Primience WB 6', tone: 'Warm Brown · Lv 6 (Grey)', hex: '#5c4638', light: false },
+        { group: 'Enrich Grey Coverage', code: '2945426', name: 'Primience WB 7', tone: 'Warm Brown · Lv 7 (Grey)', hex: '#775b49', light: false },
+        { group: 'Enrich Grey Coverage', code: '2945425', name: 'Primience WB 8', tone: 'Warm Brown · Lv 8 (Grey)', hex: '#93735e', light: false },
+
+        { group: 'Primience Naturals', code: '2945367', name: 'Primience BE 7', tone: 'Beige · Lv 7', hex: '#7a6855', light: false },
+        { group: 'Primience Naturals', code: '2945365', name: 'Primience BE 11', tone: 'Beige · Lv 11', hex: '#bfa98e', light: true },
+        { group: 'Primience Naturals', code: '2945372', name: 'Primience WBe 7', tone: 'Warm Beige · Lv 7', hex: '#856b52', light: false },
+        { group: 'Primience Naturals', code: '2945371', name: 'Primience WBe 9', tone: 'Warm Beige · Lv 9', hex: '#a6896b', light: false },
+        { group: 'Primience Naturals', code: '2945377', name: 'Primience G 7', tone: 'Green / Matte · Lv 7', hex: '#5f6856', light: false },
+        { group: 'Primience Naturals', code: '2945376', name: 'Primience G 9', tone: 'Green / Matte · Lv 9', hex: '#818c76', light: false },
+        { group: 'Primience Naturals', code: '2945375', name: 'Primience G 11', tone: 'Green / Matte · Lv 11', hex: '#aab59e', light: true },
+        { group: 'Primience Naturals', code: '2945393', name: 'Primience M 7', tone: 'Matte · Lv 7', hex: '#686958', light: false },
+        { group: 'Primience Naturals', code: '2945392', name: 'Primience M 9', tone: 'Matte · Lv 9', hex: '#8b8c78', light: false },
+        { group: 'Primience Naturals', code: '2945391', name: 'Primience M 11', tone: 'Matte · Lv 11', hex: '#b3b49f', light: true },
+
+        { group: 'Primience Cool', code: '2945410', name: 'Primience V 7', tone: 'Violet · Lv 7', hex: '#5d5066', light: false },
+        { group: 'Primience Cool', code: '2945409', name: 'Primience V 9', tone: 'Violet · Lv 9', hex: '#82728d', light: false },
+        { group: 'Primience Cool', code: '2945408', name: 'Primience V 11', tone: 'Violet · Lv 11', hex: '#ae9eba', light: true },
+        { group: 'Primience Cool', code: '2945400', name: 'Primience PA 11', tone: 'Pearl Ash · Lv 11', hex: '#b6b8be', light: true },
+        { group: 'Primience Cool', code: '2945405', name: 'Primience LA 7', tone: 'Lavender Ash · Lv 7', hex: '#595566', light: false },
+        { group: 'Primience Cool', code: '2945404', name: 'Primience LA 9', tone: 'Lavender Ash · Lv 9', hex: '#7e798e', light: false },
+        { group: 'Primience Cool', code: '2945403', name: 'Primience LA 11', tone: 'Lavender Ash · Lv 11', hex: '#aba6bc', light: true },
+        { group: 'Primience Cool', code: '2945398', name: 'Primience Aq 7', tone: 'Aqua · Lv 7', hex: '#4c5c66', light: false },
+        { group: 'Primience Cool', code: '2945397', name: 'Primience Aq 9', tone: 'Aqua · Lv 9', hex: '#718490', light: false },
+        { group: 'Primience Cool', code: '2945396', name: 'Primience Aq 11', tone: 'Aqua · Lv 11', hex: '#9fb2be', light: true },
+        { group: 'Primience Cool', code: '2945419', name: 'Primience BaP 7', tone: 'Baby Pink · Lv 7', hex: '#7c5860', light: false },
+        { group: 'Primience Cool', code: '2945418', name: 'Primience BaP 9', tone: 'Baby Pink · Lv 9', hex: '#a47b84', light: false },
+        { group: 'Primience Cool', code: '2945417', name: 'Primience BaP 11', tone: 'Baby Pink · Lv 11', hex: '#cfa6af', light: true },
+
+        { group: 'ULTIST', code: '93546', name: 'PME UT IV/7', tone: 'ULTIST Indigo Violet · Lv 7', hex: '#4b4c63', light: false },
+        { group: 'ULTIST', code: '93520', name: 'PME UT IV/9', tone: 'ULTIST Indigo Violet · Lv 9', hex: '#70718b', light: false },
+        { group: 'ULTIST', code: '93545', name: 'PME UT IV/11', tone: 'ULTIST Indigo Violet · Lv 11', hex: '#9d9eb8', light: true },
+        { group: 'ULTIST', code: '3008127', name: 'PME UT SP/7', tone: 'ULTIST Sheer Pearl · Lv 7', hex: '#636066', light: false },
+        { group: 'ULTIST', code: '3008163', name: 'PME UT SP/9', tone: 'ULTIST Sheer Pearl · Lv 9', hex: '#8a868e', light: false },
+        { group: 'ULTIST', code: '3008130', name: 'PME UT SP/11', tone: 'ULTIST Sheer Pearl · Lv 11', hex: '#b6b2ba', light: true },
+        { group: 'ULTIST', code: '3008098', name: 'PME UT TG/7', tone: 'ULTIST Taupe Greige · Lv 7', hex: '#645c56', light: false },
+        { group: 'ULTIST', code: '3008160', name: 'PME UT TG/9', tone: 'ULTIST Taupe Greige · Lv 9', hex: '#8a817a', light: false },
+        { group: 'ULTIST', code: '3008166', name: 'PME UT TG/11', tone: 'ULTIST Taupe Greige · Lv 11', hex: '#b5aca4', light: true },
+        { group: 'ULTIST', code: '93527', name: 'PME UT CG/7', tone: 'ULTIST Charcoal Gray · Lv 7', hex: '#4d5054', light: false },
+        { group: 'ULTIST', code: '3008149', name: 'PME UT CG/9', tone: 'ULTIST Charcoal Gray · Lv 9', hex: '#73777c', light: false },
+        { group: 'ULTIST', code: '93526', name: 'PME UT CG/11', tone: 'ULTIST Charcoal Gray · Lv 11', hex: '#9fa4aa', light: true },
+        { group: 'ULTIST', code: '93525', name: 'PME UT CG/13', tone: 'ULTIST Charcoal Gray · Lv 13', hex: '#c5c9ce', light: true },
+        { group: 'ULTIST', code: '3008094', name: 'PME UT IB/7', tone: 'ULTIST Indigo Blue · Lv 7', hex: '#435263', light: false },
+        { group: 'ULTIST', code: '3008158', name: 'PME UT IB/9', tone: 'ULTIST Indigo Blue · Lv 9', hex: '#68798c', light: false },
+        { group: 'ULTIST', code: '3008143', name: 'PME UT IB/11', tone: 'ULTIST Indigo Blue · Lv 11', hex: '#95a6ba', light: true },
+        { group: 'ULTIST', code: '93519', name: 'PME UT BG/9', tone: 'ULTIST Beige Greige · Lv 9', hex: '#8f8375', light: false },
+        { group: 'ULTIST', code: '93535', name: 'PME UT BG/11', tone: 'ULTIST Beige Greige · Lv 11', hex: '#baae9f', light: true },
+        { group: 'ULTIST', code: '3008099', name: 'PME UT CB/7', tone: 'ULTIST Cool Brown · Lv 7', hex: '#5a5049', light: false },
+        { group: 'ULTIST', code: '3008109', name: 'PME UT CB/9', tone: 'ULTIST Cool Brown · Lv 9', hex: '#7f736b', light: false },
+        { group: 'ULTIST', code: '93502', name: 'PME UT CB/11', tone: 'ULTIST Cool Brown · Lv 11', hex: '#ab9e95', light: true },
+        { group: 'ULTIST', code: '3008123', name: 'PME UT MP/9', tone: 'ULTIST Mauve Pink · Lv 9', hex: '#937380', light: false },
+        { group: 'ULTIST', code: '93553', name: 'PME UT MP/11', tone: 'ULTIST Mauve Pink · Lv 11', hex: '#be9eab', light: true },
+        { group: 'ULTIST', code: '3008128', name: 'PME UT EBe/7', tone: 'ULTIST Earth Beige · Lv 7', hex: '#6c5e50', light: false },
+        { group: 'ULTIST', code: '3008100', name: 'PME UT EBe/9', tone: 'ULTIST Earth Beige · Lv 9', hex: '#928272', light: false },
+        { group: 'ULTIST', code: '3008165', name: 'PME UT EBe/11', tone: 'ULTIST Earth Beige · Lv 11', hex: '#bdad9c', light: true },
+
+        { group: 'Pure / Control', code: '2945448', name: 'Primience CL0', tone: 'Clear Diluter · Lv 0', hex: '#e4e4e7', light: true },
+        { group: 'Pure / Control', code: '93625', name: 'PME UT NAVY', tone: 'ULTIST Pure Navy', hex: '#1e3252', light: false },
+        { group: 'Pure / Control', code: '93626', name: 'PME UT CYAN', tone: 'ULTIST Pure Cyan', hex: '#1e6478', light: false },
+        { group: 'Pure / Control', code: '2945444', name: 'Primience C/V', tone: 'Control Violet', hex: '#4e2f63', light: false },
+        { group: 'Pure / Control', code: '2945442', name: 'Primience C/BL', tone: 'Control Blue', hex: '#244870', light: false },
+        { group: 'Pure / Control', code: '2945440', name: 'Primience C/SM', tone: 'Control Smoke', hex: '#4a4e54', light: false },
+        { group: 'Pure / Control', code: '2945443', name: 'Primience C/GR', tone: 'Control Green', hex: '#2f5944', light: false }
+      ];
+
+      const selectEl = document.getElementById('shiseidoShadeSelect');
+      const backdrop = document.getElementById('swatchModalBackdrop');
+      const banner = document.getElementById('swatchBanner');
+      const groupTag = document.getElementById('swatchGroupTag');
+      const bigName = document.getElementById('swatchBigName');
+      const metaEl = document.getElementById('swatchMeta');
+      const customGrams = document.getElementById('swatchCustomGrams');
+      const devSelect = document.getElementById('swatchDevSelect');
+      const gramBtns = [...document.querySelectorAll('#swatchGramBtns button')];
+      let activeShade = null;
+
+      const groups = [...new Set(SHADES.map(s => s.group))];
+      groups.forEach(gName => {
+        const og = document.createElement('optgroup');
+        og.label = gName;
+        SHADES.forEach((shade, i) => {
+          if (shade.group === gName) {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = `${shade.name} (${shade.tone.split('·')[0].trim()})`;
+            og.appendChild(opt);
+          }
+        });
+        selectEl.appendChild(og);
+      });
+
+      function setActiveGramBtn(val) {
+        gramBtns.forEach(b => {
+          const isMatch = Number(b.dataset.g) === Number(val);
+          b.className = isMatch
+            ? 'py-2 rounded-xl border border-white bg-white text-sm font-semibold text-zinc-950'
+            : 'py-2 rounded-xl border border-zinc-800 bg-zinc-950 text-sm font-semibold text-zinc-200';
+        });
+      }
+
+      selectEl.addEventListener('change', () => {
+        if (selectEl.value === '') return;
+        activeShade = SHADES[Number(selectEl.value)];
+        banner.style.background = `linear-gradient(155deg, ${activeShade.hex} 0%, #09090b 150%)`;
+        banner.classList.toggle('light-tone', Boolean(activeShade.light));
+        groupTag.textContent = activeShade.group;
+        bigName.textContent = activeShade.name;
+        metaEl.textContent = `#${activeShade.code} · ${activeShade.tone}`;
+        customGrams.value = '30';
+        setActiveGramBtn(30);
+        backdrop.classList.add('open');
+      });
+
+      gramBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          customGrams.value = btn.dataset.g;
+          setActiveGramBtn(btn.dataset.g);
+        });
+      });
+
+      customGrams.addEventListener('input', () => setActiveGramBtn(customGrams.value));
+
+      function closeSwatch() {
+        backdrop.classList.remove('open');
+        selectEl.value = '';
+      }
+
+      document.getElementById('swatchCloseBtn').addEventListener('click', closeSwatch);
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeSwatch(); });
+
+      document.getElementById('swatchAddBtn').addEventListener('click', () => {
+        if (!activeShade) return;
+        const g = customGrams.value ? `${customGrams.value}g` : '';
+        const dev = devSelect.value ? ` + ${devSelect.value}` : '';
+        const line = `${activeShade.name} ${g}${dev}`.trim();
+        const notesEl = document.getElementById('visitNotes');
+        notesEl.value = notesEl.value ? `${notesEl.value}\n${line}` : line;
+        closeSwatch();
+      });
+    })();
 
     init();
   </script>
