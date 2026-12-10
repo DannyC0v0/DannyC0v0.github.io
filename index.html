@@ -204,9 +204,16 @@
   <!-- ========================================================= -->
   <div id="stockManagerModal" class="modal-backdrop items-end sm:items-center justify-center safe-modal-pad">
     <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-lg min-w-0 p-5 max-h-[88dvh] flex flex-col gap-3.5">
-      <div class="flex items-center justify-between shrink-0 min-w-0">
-        <h3 class="text-base font-semibold">Stock Manager</h3>
-        <button type="button" id="closeStockManagerBtn" class="text-zinc-400 hover:text-white text-sm px-2.5 py-1.5 rounded-lg bg-zinc-800/70">✕</button>
+      <div class="flex items-center justify-between gap-2 shrink-0 min-w-0">
+        <h3 class="text-base font-semibold truncate">Stock Manager</h3>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="openLinkedBarcodesBtn"
+            class="text-xs font-semibold text-sky-300 hover:text-sky-200 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 px-2.5 py-1.5 rounded-xl transition flex items-center gap-1">
+            <span>Barcodes</span>
+            <span id="linkedBarcodeCount" class="px-1.5 py-0.2 rounded-full bg-sky-500/20 text-[10px]">0</span>
+          </button>
+          <button type="button" id="closeStockManagerBtn" class="text-zinc-400 hover:text-white text-sm px-2.5 py-1.5 rounded-lg bg-zinc-800/70">✕</button>
+        </div>
       </div>
 
       <div class="grid grid-cols-3 gap-1 bg-zinc-950 border border-zinc-800 rounded-2xl p-1 shrink-0 min-w-0">
@@ -439,6 +446,23 @@
           Save Barcode Link
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POPUP MODAL: VIEW & DELETE SAVED BARCODE LINKS             -->
+  <!-- ========================================================= -->
+  <div id="linkedBarcodesModal" class="modal-backdrop items-center justify-center safe-modal-pad" style="z-index: 56;">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md min-w-0 p-5 max-h-[82dvh] flex flex-col gap-3.5 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 shrink-0 min-w-0">
+        <div>
+          <h3 class="text-base font-semibold">Linked Barcodes</h3>
+          <p class="text-[11px] text-zinc-400">Delete a link to re-choose its line &amp; shade on next scan.</p>
+        </div>
+        <button type="button" id="closeLinkedBarcodesBtn" class="text-zinc-400 hover:text-white text-sm px-2.5 py-1.5 rounded-lg bg-zinc-800/70">✕</button>
+      </div>
+
+      <div id="linkedBarcodesList" class="app-scroll flex-1 space-y-2 pr-0.5 text-xs"></div>
     </div>
   </div>
 
@@ -727,6 +751,7 @@
     let lowStockOnly = false;
     let bulkQueue = [];
     let selectedStockRow = null;
+    let linkedBarcodeRows = [];
 
     let stockQrScanner = null;
     let stockScannerActive = false;
@@ -882,18 +907,28 @@
       });
     });
 
-    // BARCODE LINKS (DB + LOCAL CACHE)
+    // BARCODE LINKS (DB + LOCAL CACHE + MANAGER MODAL)
+    function updateLinkedBarcodeCount() {
+      const el = document.getElementById('linkedBarcodeCount');
+      if (el) el.textContent = String(linkedBarcodeRows.length);
+    }
+
     async function loadBarcodeLinks() {
       try {
         const { data, error } = await withTimeout(
-          supabase.from('barcode_links').select('barcode, item_code')
+          supabase
+            .from('barcode_links')
+            .select('id, barcode, item_code, line, shade_name')
+            .order('created_at', { ascending: false })
         );
         if (error) return;
-        (data || []).forEach(row => {
+        linkedBarcodeRows = data || [];
+        linkedBarcodeRows.forEach(row => {
           const idx = SHADES.findIndex(s => s.code === row.item_code);
           if (idx >= 0) barcodeMap[row.barcode] = idx;
         });
         localStorage.setItem('colorbook_barcode_map', JSON.stringify(barcodeMap));
+        updateLinkedBarcodeCount();
       } catch (_) {}
     }
 
@@ -908,17 +943,117 @@
     async function saveBarcodeLinkToDb(barcode, shade) {
       if (!currentUser || !barcode || !shade) return;
       try {
-        await withTimeout(
-          supabase.from('barcode_links').upsert({
-            user_id: currentUser.id,
-            barcode,
-            item_code: shade.code,
-            line: shade.line,
-            shade_name: shade.name
-          }, { onConflict: 'user_id,barcode' })
+        const { data, error } = await withTimeout(
+          supabase
+            .from('barcode_links')
+            .upsert({
+              user_id: currentUser.id,
+              barcode,
+              item_code: shade.code,
+              line: shade.line,
+              shade_name: shade.name
+            }, { onConflict: 'user_id,barcode' })
+            .select('id, barcode, item_code, line, shade_name')
+            .single()
         );
+        if (!error && data) {
+          const existingIdx = linkedBarcodeRows.findIndex(r => r.barcode === data.barcode);
+          if (existingIdx >= 0) linkedBarcodeRows[existingIdx] = data;
+          else linkedBarcodeRows.unshift(data);
+          updateLinkedBarcodeCount();
+        }
       } catch (_) {}
     }
+
+    function renderLinkedBarcodesList() {
+      const listEl = document.getElementById('linkedBarcodesList');
+      updateLinkedBarcodeCount();
+
+      if (!linkedBarcodeRows.length) {
+        listEl.innerHTML = `<p class="text-center text-zinc-500 py-8">No barcodes linked yet. Scan a tube to link it.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = linkedBarcodeRows.map(row => {
+        const shade = SHADES.find(s => s.code === row.item_code);
+        const hex = shade?.hex || '#71717a';
+        const lineLabel = LINE_LABELS[row.line] || row.line;
+        return `
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-4 h-4 rounded-full border border-white/20 shrink-0" style="background:${escapeHtml(hex)}"></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-semibold text-white truncate">${escapeHtml(row.shade_name)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 shrink-0">${escapeHtml(lineLabel)}</span>
+                </div>
+                <div class="text-[11px] font-mono text-zinc-400 truncate">${escapeHtml(row.barcode)}</div>
+              </div>
+            </div>
+            <button type="button" data-delete-link-id="${escapeHtml(row.id)}" data-delete-link-barcode="${escapeHtml(row.barcode)}"
+              class="text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-2.5 py-1.5 rounded-xl font-semibold shrink-0">
+              Delete
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('openLinkedBarcodesBtn').addEventListener('click', async () => {
+      await loadBarcodeLinks();
+      renderLinkedBarcodesList();
+      document.getElementById('linkedBarcodesModal').classList.add('open');
+    });
+
+    document.getElementById('closeLinkedBarcodesBtn').addEventListener('click', () => {
+      document.getElementById('linkedBarcodesModal').classList.remove('open');
+    });
+
+    document.getElementById('linkedBarcodesList').addEventListener('click', async (e) => {
+      const delBtn = e.target.closest('[data-delete-link-id]');
+      if (!delBtn) return;
+
+      const linkId = delBtn.dataset.deleteLinkId;
+      const barcode = delBtn.dataset.deleteLinkBarcode;
+      delBtn.disabled = true;
+
+      try {
+        const { data, error } = await withTimeout(
+          supabase
+            .from('barcode_links')
+            .delete()
+            .eq('id', linkId)
+            .select('id')
+        );
+        if (error) {
+          alert('Failed to delete barcode link: ' + error.message);
+          return;
+        }
+        if (!data || data.length === 0) {
+          alert('Barcode link could not be deleted.');
+          return;
+        }
+
+        linkedBarcodeRows = linkedBarcodeRows.filter(r => r.id !== linkId);
+        if (barcode && Object.prototype.hasOwnProperty.call(barcodeMap, barcode)) {
+          delete barcodeMap[barcode];
+          localStorage.setItem('colorbook_barcode_map', JSON.stringify(barcodeMap));
+        }
+        if (scannedBarcodeValue === barcode) {
+          scannedBarcodeValue = null;
+          scannedShadeForSingle = null;
+          scannedShadeForBulk = null;
+          document.getElementById('scanColorCard').classList.add('hidden');
+          document.getElementById('bulkColorCard').classList.add('hidden');
+          document.getElementById('scanWaitingHint').classList.remove('hidden');
+        }
+        renderLinkedBarcodesList();
+      } catch (err) {
+        alert('Failed to delete barcode link: ' + (err?.message || err));
+      } finally {
+        delBtn.disabled = false;
+      }
+    });
 
     // STOCK TRACKING & ROW CLICK DELETE MODAL
     async function loadStock() {
@@ -1015,7 +1150,15 @@
       btn.disabled = true;
       try {
         const next = Math.max(0, Number(selectedStockRow.remaining_grams) - 80);
-        const ok = await setShadeGrams(selectedStockRow, next);
+        const shadeObj = {
+          code: selectedStockRow.item_code,
+          line: selectedStockRow.line,
+          group: selectedStockRow.shade_group,
+          name: selectedStockRow.shade_name,
+          tone: selectedStockRow.tone,
+          hex: selectedStockRow.hex
+        };
+        const ok = await setShadeGrams(shadeObj, next);
         if (ok) closeStockItemModal();
       } finally {
         btn.disabled = false;
@@ -1076,7 +1219,7 @@
 
     // STOCK MANAGER MODAL (SCAN / BULK ADD / USED)
     async function openStockManager(tab = 'scan') {
-      await loadStock();
+      await Promise.all([loadStock(), loadBarcodeLinks()]);
       document.getElementById('stockManagerModal').classList.add('open');
       switchStockManagerTab(tab);
     }
