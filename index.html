@@ -149,7 +149,7 @@
       </section>
     </main>
 
-    <!-- PAGE 2: STOCK TRACKING (TRACK-FIRST) -->
+    <!-- PAGE 2: STOCK TRACKING -->
     <main id="pageStockTracking" class="hidden flex-1 min-h-0 max-w-5xl w-full mx-auto flex flex-col p-3 gap-2.5">
       <div class="shrink-0 flex items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-2xl p-3">
         <div class="flex items-center gap-4">
@@ -196,7 +196,6 @@
         <button id="closeStockManagerBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
 
-      <!-- 3 Mode Tabs: Scan / Bulk Add / Used -->
       <div class="grid grid-cols-3 gap-1 bg-zinc-950 border border-zinc-800 rounded-2xl p-1 shrink-0">
         <button data-sm-tab="scan" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950">Scan</button>
         <button data-sm-tab="bulk" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold text-zinc-400">Bulk Add</button>
@@ -384,7 +383,6 @@
       </div>
 
       <form id="newVisitForm" class="app-scroll flex-1 space-y-3.5 pr-0.5">
-        <!-- Date + Time Side by Side + Service -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Date</label>
@@ -403,7 +401,6 @@
           </div>
         </div>
 
-        <!-- 3 Separate Shiseido Shade Dropdowns -->
         <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-zinc-200">Add Shade to Bowl</span>
@@ -451,7 +448,6 @@
             class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white select-text"></textarea>
         </div>
 
-        <!-- Before & After Photos -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Before Photo</label>
@@ -465,7 +461,6 @@
           </div>
         </div>
 
-        <!-- Extra Photos Underneath -->
         <div>
           <label class="block text-xs text-zinc-400 mb-1">Extra Photos</label>
           <input id="visitExtraPhotosInput" type="file" accept="image/*" multiple
@@ -477,6 +472,17 @@
           Save Formula
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX FOR BEFORE / AFTER / EXTRA PHOTOS -->
+  <div id="photoLightbox" class="modal-backdrop items-center justify-center p-4" style="z-index: 60;">
+    <div class="relative max-w-3xl w-full bg-zinc-950 border border-zinc-800 rounded-3xl p-3 space-y-2">
+      <div class="flex items-center justify-between px-1">
+        <span id="lightboxCaption" class="text-xs font-medium text-zinc-300">Photo Preview</span>
+        <button type="button" id="closeLightboxBtn" class="text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800">Close ✕</button>
+      </div>
+      <img id="lightboxImg" src="" alt="Preview" class="w-full max-h-[78vh] object-contain rounded-2xl bg-black" />
     </div>
   </div>
     <script type="module">
@@ -694,7 +700,10 @@
     // STOCK TRACKING
     async function loadStock() {
       const { data, error } = await supabase.from('dye_stock').select('*').order('line').order('shade_name');
-      if (error) return;
+      if (error) {
+        console.error('loadStock error:', error.message);
+        return;
+      }
       stockRows = data || [];
       renderStock();
     }
@@ -774,7 +783,8 @@
     document.getElementById('stockSearchInput').addEventListener('input', renderStock);
 
     // STOCK MANAGER MODAL (SCAN / BULK ADD / USED)
-    function openStockManager(tab = 'scan') {
+    async function openStockManager(tab = 'scan') {
+      await loadStock();
       document.getElementById('stockManagerModal').classList.add('open');
       switchStockManagerTab(tab);
     }
@@ -811,12 +821,11 @@
         await stockQrScanner.start(
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 240, height: 110 } },
-          async (decoded) => {
+          (decoded) => {
             const code = decoded.trim();
             scannedBarcodeValue = code;
             document.getElementById('scannedBarcodeDisplay').textContent = code;
 
-            // If already linked previously, preselect line & shade
             const mappedIdx = barcodeMap[code];
             if (mappedIdx !== undefined && SHADES[mappedIdx]) {
               const s = SHADES[mappedIdx];
@@ -841,14 +850,16 @@
     }
 
     document.getElementById('confirmScanAddBtn').addEventListener('click', async () => {
-      const shadeIdx = Number(document.getElementById('scanShadeSelect').value);
-      if (Number.isNaN(shadeIdx)) return;
+      const rawVal = document.getElementById('scanShadeSelect').value;
+      if (rawVal === '') return alert('Choose a colour first.');
+      const shadeIdx = Number(rawVal);
       const shade = SHADES[shadeIdx];
       if (scannedBarcodeValue) {
         barcodeMap[scannedBarcodeValue] = shadeIdx;
         localStorage.setItem('colorbook_barcode_map', JSON.stringify(barcodeMap));
       }
-      await addGramsToShade(shade, 80);
+      const ok = await addGramsToShade(shade, 80);
+      if (!ok) return;
       const toast = document.getElementById('stockScanToast');
       toast.textContent = `Added +1 tube (80g) · ${shade.name}`;
       toast.classList.remove('hidden');
@@ -859,10 +870,10 @@
 
     // Bulk Add Queue
     document.getElementById('addToBulkQueueBtn').addEventListener('click', () => {
-      const shadeIdx = Number(document.getElementById('bulkShadeSelect').value);
+      const rawVal = document.getElementById('bulkShadeSelect').value;
       const qty = Math.max(1, Number(document.getElementById('bulkTubesQtyInput').value) || 1);
-      if (Number.isNaN(shadeIdx)) return;
-      const shade = SHADES[shadeIdx];
+      if (rawVal === '') return alert('Choose a colour first.');
+      const shade = SHADES[Number(rawVal)];
       const existing = bulkQueue.find(b => b.shade.code === shade.code);
       if (existing) existing.qty += qty;
       else bulkQueue.push({ shade, qty });
@@ -889,7 +900,8 @@
 
     document.getElementById('commitBulkQueueBtn').addEventListener('click', async () => {
       for (const item of bulkQueue) {
-        await addGramsToShade(item.shade, item.qty * 80);
+        const ok = await addGramsToShade(item.shade, item.qty * 80);
+        if (!ok) return;
       }
       bulkQueue = [];
       renderBulkQueue();
@@ -930,27 +942,28 @@
     document.getElementById('weighExtraTubesInput').addEventListener('input', updateWeighPreview);
 
     document.getElementById('confirmWeighBtn').addEventListener('click', async () => {
-      const shadeIdx = Number(document.getElementById('usedShadeSelect').value);
-      if (Number.isNaN(shadeIdx)) return;
-      const shade = SHADES[shadeIdx];
+      const rawVal = document.getElementById('usedShadeSelect').value;
+      if (rawVal === '') return alert('Choose a colour first.');
+      const shade = SHADES[Number(rawVal)];
       const total = updateWeighPreview();
-      await setShadeGrams(shade, total);
-      closeStockManager();
+      const ok = await setShadeGrams(shade, total);
+      if (ok) closeStockManager();
     });
 
     async function addGramsToShade(shade, deltaGrams) {
       const existing = stockRows.find(r => r.item_code === shade.code);
       const next = Math.max(0, (existing ? Number(existing.remaining_grams) : 0) + deltaGrams);
-      await setShadeGrams(shade, next);
+      return await setShadeGrams(shade, next);
     }
 
     async function setShadeGrams(shade, grams) {
-      const existing = stockRows.find(r => r.item_code === shade.code);
-      if (existing) {
-        await supabase.from('dye_stock').update({ remaining_grams: grams, updated_at: new Date().toISOString() }).eq('id', existing.id);
-        existing.remaining_grams = grams;
-      } else {
-        const { data } = await supabase.from('dye_stock').insert({
+      if (!currentUser) {
+        alert('Not signed in.');
+        return false;
+      }
+      const { data, error } = await supabase
+        .from('dye_stock')
+        .upsert({
           user_id: currentUser.id,
           item_code: shade.code,
           line: shade.line,
@@ -959,14 +972,41 @@
           tone: shade.tone,
           hex: shade.hex,
           tubes_ordered: Math.ceil(grams / 80),
-          remaining_grams: grams
-        }).select().single();
-        if (data) stockRows.push(data);
+          remaining_grams: grams,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id,item_code' })
+        .select()
+        .single();
+
+      if (error) {
+        alert('Failed to save stock: ' + error.message);
+        return false;
       }
+
+      const idx = stockRows.findIndex(r => r.item_code === shade.code);
+      if (idx >= 0) stockRows[idx] = data;
+      else stockRows.push(data);
       renderStock();
+      return true;
     }
 
-    // COLOUR LOG (NO PHONE, DATE + TIME, NO PROCESSING NOTES, BEFORE/AFTER + EXTRA PHOTOS)
+    // PHOTO LIGHTBOX
+    const photoLightbox = document.getElementById('photoLightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+
+    function openPhotoLightbox(url, caption) {
+      lightboxImg.src = url;
+      lightboxCaption.textContent = caption || 'Photo Preview';
+      photoLightbox.classList.add('open');
+    }
+
+    document.getElementById('closeLightboxBtn').addEventListener('click', () => photoLightbox.classList.remove('open'));
+    photoLightbox.addEventListener('click', (e) => {
+      if (e.target === photoLightbox) photoLightbox.classList.remove('open');
+    });
+
+    // COLOUR LOG
     async function loadClients() {
       const { data } = await supabase.from('clients').select('*').order('created_at', { ascending: false });
       clients = data || [];
@@ -1031,23 +1071,42 @@
       list.innerHTML = visits.map(v => {
         const extras = Array.isArray(v.extra_photos) ? v.extra_photos : [];
         return `
-          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5">
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-semibold text-zinc-200">${escapeHtml(v.service || 'Colour Service')}</span>
               <span class="text-[11px] text-zinc-400">${escapeHtml(v.visit_date)}${v.visit_time ? ` · ${escapeHtml(v.visit_time)}` : ''}</span>
             </div>
             <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-xs text-emerald-300 font-medium">${escapeHtml(v.formula)}</div>
+
             ${(v.before_photo_url || v.after_photo_url) ? `
-              <div class="grid grid-cols-2 gap-2">
-                ${v.before_photo_url ? `<div><div class="text-[10px] text-zinc-400 mb-1">Before</div><img src="${escapeHtml(v.before_photo_url)}" class="rounded-xl w-full max-h-48 object-cover border border-zinc-800" /></div>` : ''}
-                ${v.after_photo_url ? `<div><div class="text-[10px] text-zinc-400 mb-1">After</div><img src="${escapeHtml(v.after_photo_url)}" class="rounded-xl w-full max-h-48 object-cover border border-zinc-800" /></div>` : ''}
+              <div class="grid grid-cols-2 gap-2.5">
+                ${v.before_photo_url ? `
+                  <figure class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 cursor-pointer" data-preview-url="${escapeHtml(v.before_photo_url)}" data-preview-label="Before Photo">
+                    <img src="${escapeHtml(v.before_photo_url)}" alt="Before" class="w-full h-full object-cover" />
+                    <figcaption class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-[10px] font-semibold uppercase tracking-wider text-zinc-200">Before</figcaption>
+                  </figure>
+                ` : ''}
+                ${v.after_photo_url ? `
+                  <figure class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 cursor-pointer" data-preview-url="${escapeHtml(v.after_photo_url)}" data-preview-label="After Photo">
+                    <img src="${escapeHtml(v.after_photo_url)}" alt="After" class="w-full h-full object-cover" />
+                    <figcaption class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-emerald-950/80 border border-emerald-500/30 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">After</figcaption>
+                  </figure>
+                ` : ''}
               </div>
             ` : ''}
+
             ${extras.length ? `
-              <div>
-                <div class="text-[10px] text-zinc-400 mb-1">Extra Photos</div>
-                <div class="grid grid-cols-3 gap-2">
-                  ${extras.map(url => `<img src="${escapeHtml(url)}" class="rounded-xl w-full h-24 object-cover border border-zinc-800" />`).join('')}
+              <div class="space-y-1.5 pt-0.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-medium text-zinc-400">Extra Photos</span>
+                  <span class="text-[10px] text-zinc-500">${extras.length}</span>
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  ${extras.map((url, idx) => `
+                    <figure class="relative aspect-square rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 cursor-pointer" data-preview-url="${escapeHtml(url)}" data-preview-label="Extra Photo ${idx + 1}">
+                      <img src="${escapeHtml(url)}" alt="Extra ${idx + 1}" class="w-full h-full object-cover" />
+                    </figure>
+                  `).join('')}
                 </div>
               </div>
             ` : ''}
@@ -1055,6 +1114,12 @@
         `;
       }).join('');
     }
+
+    document.getElementById('visitsList').addEventListener('click', (e) => {
+      const fig = e.target.closest('[data-preview-url]');
+      if (!fig) return;
+      openPhotoLightbox(fig.dataset.previewUrl, fig.dataset.previewLabel);
+    });
 
     // Mixer
     function addShadeToMixer(shade, grams = 30, dev = '6%') {
@@ -1237,8 +1302,7 @@
           const row = stockRows.find(r => r.item_code === item.shade.code);
           if (row) {
             const next = Math.max(0, Number(row.remaining_grams) - Number(item.grams));
-            await supabase.from('dye_stock').update({ remaining_grams: next, updated_at: new Date().toISOString() }).eq('id', row.id);
-            row.remaining_grams = next;
+            await setShadeGrams(item.shade, next);
           }
         }
         renderStock();
