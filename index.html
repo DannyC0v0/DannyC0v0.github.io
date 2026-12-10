@@ -75,7 +75,7 @@
 
   <!-- MAIN APP SHELL -->
   <div id="appView" class="hidden w-full h-full flex flex-col">
-    <!-- Single-Row Compact Top Bar -->
+    <!-- Top Bar -->
     <header class="shrink-0 bg-zinc-950/95 border-b border-zinc-800/80 px-3 py-2.5">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 shrink-0">
@@ -95,17 +95,15 @@
           </button>
         </nav>
 
-        <button id="logoutBtn" title="Sign Out"
-          class="text-xs text-zinc-400 hover:text-white px-2.5 py-1.5 rounded-xl border border-zinc-800 shrink-0">
-          Out
+        <button id="logoutBtn"
+          class="text-xs text-zinc-300 hover:text-white px-3 py-1.5 rounded-xl border border-zinc-800 shrink-0">
+          Log out
         </button>
       </div>
     </header>
-        <!-- ========================================================= -->
-    <!-- PAGE 1: COLOUR LOG                                        -->
-    <!-- ========================================================= -->
+
+    <!-- PAGE 1: COLOUR LOG -->
     <main id="pageColourLog" class="flex-1 min-h-0 max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12">
-      <!-- Client List Column -->
       <section id="clientListColumn" class="lg:col-span-4 h-full flex flex-col border-r border-zinc-800/60 p-3 gap-2.5 min-h-0">
         <div class="flex items-center gap-2 shrink-0">
           <input id="clientSearch" type="search" placeholder="Search client..."
@@ -118,7 +116,6 @@
         <div id="clientList" class="app-scroll flex-1 space-y-2 pr-0.5"></div>
       </section>
 
-      <!-- Client Detail & Formula History -->
       <section id="clientDetailColumn" class="hidden lg:flex lg:col-span-8 h-full flex-col p-3 min-h-0">
         <div id="noClientSelected" class="hidden lg:flex flex-1 items-center justify-center text-center p-8">
           <div class="space-y-1">
@@ -128,7 +125,6 @@
         </div>
 
         <div id="clientDetailPanel" class="hidden flex-1 flex flex-col gap-3 min-h-0">
-          <!-- Back button for mobile -->
           <button id="mobileBackToClientsBtn" class="lg:hidden self-start text-xs text-zinc-300 flex items-center gap-1 py-1">
             <span>← All Clients</span>
           </button>
@@ -136,8 +132,7 @@
           <div class="shrink-0 bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex items-start justify-between gap-3">
             <div class="min-w-0">
               <h2 id="detailClientName" class="text-base font-semibold truncate"></h2>
-              <p id="detailClientMeta" class="text-xs text-zinc-400 mt-0.5"></p>
-              <p id="detailClientNotes" class="text-xs text-zinc-300 mt-2 bg-zinc-950/70 border border-zinc-800 rounded-xl px-2.5 py-1.5 hidden"></p>
+              <p id="detailClientNotes" class="text-xs text-zinc-300 mt-1.5 bg-zinc-950/70 border border-zinc-800 rounded-xl px-2.5 py-1.5 hidden"></p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button id="deleteClientBtn" class="text-xs text-rose-400 hover:text-rose-300 px-2.5 py-2 rounded-xl border border-zinc-800">
@@ -154,11 +149,8 @@
       </section>
     </main>
 
-    <!-- ========================================================= -->
-    <!-- PAGE 2: STOCK TRACKING (TRACK-FIRST + ADD/ADJUST BUTTON)  -->
-    <!-- ========================================================= -->
+    <!-- PAGE 2: STOCK TRACKING (TRACK-FIRST) -->
     <main id="pageStockTracking" class="hidden flex-1 min-h-0 max-w-5xl w-full mx-auto flex flex-col p-3 gap-2.5">
-      <!-- Compact Top Summary + Primary Action Button -->
       <div class="shrink-0 flex items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-2xl p-3">
         <div class="flex items-center gap-4">
           <div>
@@ -178,7 +170,6 @@
         </button>
       </div>
 
-      <!-- Line Filter Pills + Search -->
       <div class="shrink-0 space-y-2">
         <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           <button data-stock-line="all" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 shrink-0">All (<span id="countAll">0</span>)</button>
@@ -192,77 +183,106 @@
           class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none select-text" />
       </div>
 
-      <!-- Tracked Shade List (Scrollable Container) -->
       <div id="stockListContainer" class="app-scroll flex-1 space-y-1.5 pr-0.5"></div>
     </main>
   </div>
-
-  <!-- ========================================================= -->
-  <!-- MODAL: ADD / ADJUST STOCK (SCAN, BULK ADD, WEIGH/ADJUST)  -->
+    <!-- ========================================================= -->
+  <!-- MODAL: ADD / ADJUST STOCK (SCAN, BULK ADD, USED / WEIGH)  -->
   <!-- ========================================================= -->
   <div id="stockManagerModal" class="modal-backdrop items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-lg p-5 max-h-[90vh] flex flex-col gap-3.5">
       <div class="flex items-center justify-between shrink-0">
-        <h3 class="text-base font-semibold">Add or Adjust Stock</h3>
+        <h3 class="text-base font-semibold">Stock Manager</h3>
         <button id="closeStockManagerBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
 
-      <!-- 3 Mode Tabs -->
+      <!-- 3 Mode Tabs: Scan / Bulk Add / Used -->
       <div class="grid grid-cols-3 gap-1 bg-zinc-950 border border-zinc-800 rounded-2xl p-1 shrink-0">
-        <button data-sm-tab="scan" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950">Scan Tube</button>
+        <button data-sm-tab="scan" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950">Scan</button>
         <button data-sm-tab="bulk" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold text-zinc-400">Bulk Add</button>
-        <button data-sm-tab="weigh" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold text-zinc-400">Weigh / Edit</button>
+        <button data-sm-tab="used" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold text-zinc-400">Used</button>
       </div>
 
       <div class="app-scroll flex-1 space-y-3 pr-0.5">
-        <!-- TAB 1: CONTINUOUS SCAN-TO-ADD (+1 TUBE) -->
+        <!-- TAB 1: SCAN BARCODE -> PICK LINE & COLOUR -> ADD -->
         <div id="smTabScan" class="space-y-3">
-          <p class="text-xs text-zinc-400">Scan Shiseido boxes one by one to add <strong class="text-zinc-200">+1 tube (80g)</strong> automatically.</p>
           <div id="stockScanToast" class="hidden bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs rounded-xl px-3 py-2 font-medium"></div>
-          <div id="stockReader" class="rounded-2xl overflow-hidden border border-zinc-800 bg-black min-h-[200px]"></div>
+          <div id="stockReader" class="rounded-2xl overflow-hidden border border-zinc-800 bg-black min-h-[190px]"></div>
 
-          <!-- Unknown Barcode Linker -->
-          <div id="stockUnknownBarcodeBox" class="hidden bg-zinc-950 border border-amber-500/40 rounded-2xl p-3 space-y-2">
-            <p class="text-xs text-amber-300">New barcode <span id="stockScannedCodeText" class="font-mono font-bold"></span> — link it to a shade:</p>
-            <div class="flex gap-2">
-              <select id="stockLinkShadeSelect" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
-              <button type="button" id="stockSaveBarcodeBtn" class="bg-amber-400 text-zinc-950 font-semibold text-xs px-3.5 py-2 rounded-xl">Save &amp; +1</button>
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-zinc-400">Scanned Barcode</span>
+              <span id="scannedBarcodeDisplay" class="font-mono font-semibold text-amber-300">Waiting for scan...</span>
             </div>
-          </div>
-        </div>
 
-        <!-- TAB 2: BULK ADD TUBES / INVOICE SEED -->
-        <div id="smTabBulk" class="hidden space-y-3">
-          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 flex items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-semibold text-zinc-200">Invoice #35646, #35688 &amp; #35722</div>
-              <div class="text-[11px] text-zinc-400">Load all 69 shades (216 tubes) if not added yet</div>
+              <label class="block text-[11px] text-zinc-400 mb-1">1. Line</label>
+              <select id="scanLineSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="">Choose line...</option>
+                <option value="fashion">Primience (Fashion &amp; Control)</option>
+                <option value="enrich">Primience Enrich (Grey)</option>
+                <option value="ultist">ULTIST</option>
+              </select>
             </div>
-            <button type="button" id="seedInvoiceStockBtn"
-              class="bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-zinc-700 shrink-0">
-              Load Invoices
-            </button>
-          </div>
 
-          <div class="space-y-2">
-            <div class="text-xs font-semibold text-zinc-300">Add Multiple Tubes to Queue</div>
-            <div class="flex gap-2">
-              <select id="bulkShadeSelect" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white"></select>
-              <input id="bulkTubesQtyInput" type="number" min="1" value="1"
-                class="w-16 bg-zinc-950 border border-zinc-800 rounded-xl px-2 py-2 text-xs text-center text-white select-text" />
-              <button type="button" id="addToBulkQueueBtn" class="bg-zinc-800 text-white text-xs font-semibold px-3 py-2 rounded-xl">Add</button>
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">2. Colour / Shade</label>
+              <select id="scanShadeSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="">Choose colour...</option>
+              </select>
             </div>
-            <div id="bulkQueueList" class="space-y-1.5"></div>
-            <button type="button" id="commitBulkQueueBtn" class="hidden w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs py-2.5 rounded-xl">
-              Save All Queued Tubes to Stock
+
+            <button type="button" id="confirmScanAddBtn"
+              class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl">
+              Add (+1 Tube / 80g)
             </button>
           </div>
         </div>
 
-        <!-- TAB 3: WEIGH OPENED TUBE OR SET EXACT GRAMS -->
-        <div id="smTabWeigh" class="hidden space-y-3 text-xs">
+        <!-- TAB 2: BULK ADD (LINE -> COLOUR -> TUBES) -->
+        <div id="smTabBulk" class="hidden space-y-3 text-xs">
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
+            <div class="font-semibold text-zinc-200">Bulk Add Tubes</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Line</label>
+                <select id="bulkLineSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="">Choose line...</option>
+                  <option value="fashion">Primience (Fashion &amp; Control)</option>
+                  <option value="enrich">Primience Enrich (Grey)</option>
+                  <option value="ultist">ULTIST</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Colour / Shade</label>
+                <select id="bulkShadeSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="">Choose colour...</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="bulkTubesQtyInput" type="number" min="1" value="1" placeholder="Tubes"
+                class="w-24 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-center text-white select-text" />
+              <button type="button" id="addToBulkQueueBtn"
+                class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-semibold py-2 rounded-xl border border-zinc-700">
+                Add to List
+              </button>
+            </div>
+
+            <div id="bulkQueueList" class="space-y-1.5"></div>
+
+            <button type="button" id="commitBulkQueueBtn"
+              class="hidden w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl">
+              Save All to Stock
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: USED (WEIGH OPENED TUBE / SET REMAINING GRAMS) -->
+        <div id="smTabUsed" class="hidden space-y-3 text-xs">
           <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2">
-            <div class="font-semibold text-zinc-200">Step 1: Empty Tube Tare Weight (Net = 80g)</div>
+            <div class="font-semibold text-zinc-200">Tube Tare Setup (Net = 80g)</div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[11px] text-zinc-400 mb-1">Sealed Full Tube (g)</label>
@@ -278,11 +298,25 @@
           </div>
 
           <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
-            <div class="font-semibold text-zinc-200">Step 2: Adjust Shade Stock</div>
-            <div>
-              <label class="block text-[11px] text-zinc-400 mb-1">Select Shade</label>
-              <select id="adjustShadeSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white"></select>
+            <div class="font-semibold text-zinc-200">Record Used / Remaining Stock</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Line</label>
+                <select id="usedLineSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="">Choose line...</option>
+                  <option value="fashion">Primience (Fashion &amp; Control)</option>
+                  <option value="enrich">Primience Enrich (Grey)</option>
+                  <option value="ultist">ULTIST</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Colour / Shade</label>
+                <select id="usedShadeSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="">Choose colour...</option>
+                </select>
+              </div>
             </div>
+
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[11px] text-zinc-400 mb-1">Opened Tube on Scale (g)</label>
@@ -290,17 +324,20 @@
                   class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white select-text" />
               </div>
               <div>
-                <label class="block text-[11px] text-zinc-400 mb-1">+ Sealed Full Tubes</label>
+                <label class="block text-[11px] text-zinc-400 mb-1">+ Extra Sealed Tubes</label>
                 <input id="weighExtraTubesInput" type="number" min="0" step="1" value="0"
                   class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white select-text" />
               </div>
             </div>
+
             <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2">
-              <span class="text-zinc-400">New Remaining Dye:</span>
+              <span class="text-zinc-400">Remaining Dye:</span>
               <span id="weighResultPreview" class="text-sm font-bold text-emerald-400">0g</span>
             </div>
-            <button type="button" id="confirmWeighBtn" class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl">
-              Update Shade Stock
+
+            <button type="button" id="confirmWeighBtn"
+              class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl">
+              Save Remaining Stock
             </button>
           </div>
         </div>
@@ -309,7 +346,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL: NEW CLIENT                                         -->
+  <!-- MODAL: NEW CLIENT (NO PHONE NUMBER)                       -->
   <!-- ========================================================= -->
   <div id="newClientModal" class="modal-backdrop items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-5 space-y-4">
@@ -319,18 +356,13 @@
       </div>
       <form id="newClientForm" class="space-y-3">
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">Full Name *</label>
+          <label class="block text-xs text-zinc-400 mb-1">Client Name *</label>
           <input id="clientNameInput" type="text" required placeholder="e.g. Sarah Tan"
             class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white select-text" />
         </div>
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">Phone</label>
-          <input id="clientPhoneInput" type="tel" placeholder="04xx xxx xxx"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white select-text" />
-        </div>
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Hair Profile / Notes</label>
-          <textarea id="clientNotesInput" rows="2" placeholder="Fine hair, sensitive scalp, 30% grey..."
+          <label class="block text-xs text-zinc-400 mb-1">Hair / Colour Notes</label>
+          <textarea id="clientNotesInput" rows="2" placeholder="Fine hair, sensitive scalp, grey coverage..."
             class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white select-text"></textarea>
         </div>
         <button type="submit" class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl py-2.5 text-sm">
@@ -341,23 +373,30 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL: NEW FORMULA VISIT (3 SHADE DROPDOWNS)              -->
+  <!-- MODAL: LOG FORMULA (DATE + TIME, NO PROCESSING NOTES,     -->
+  <!-- BEFORE/AFTER + EXTRA PHOTOS, 3 SHADE DROPDOWNS)           -->
   <!-- ========================================================= -->
   <div id="newVisitModal" class="modal-backdrop items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-2xl p-5 max-h-[92vh] flex flex-col gap-3">
       <div class="flex items-center justify-between shrink-0">
-        <h3 class="text-base font-semibold">Log Colour Formula</h3>
+        <h3 class="text-base font-semibold">Log Formula</h3>
         <button id="closeNewVisitBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
 
       <form id="newVisitForm" class="app-scroll flex-1 space-y-3.5 pr-0.5">
-        <div class="grid grid-cols-2 gap-2.5">
+        <!-- Date + Time Side by Side + Service -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Date</label>
             <input id="visitDateInput" type="date" required
               class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
           </div>
           <div>
+            <label class="block text-xs text-zinc-400 mb-1">Time</label>
+            <input id="visitTimeInput" type="time" required
+              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
             <label class="block text-xs text-zinc-400 mb-1">Service / Zone</label>
             <input id="visitServiceInput" type="text" placeholder="Full Head / Root Melt"
               class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white select-text" />
@@ -412,22 +451,30 @@
             class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white select-text"></textarea>
         </div>
 
+        <!-- Before & After Photos -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs text-zinc-400 mb-1">Processing Notes</label>
-            <input id="visitNotesInput" type="text" placeholder="30 mins, emulsify 5 mins"
-              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white select-text" />
+            <label class="block text-xs text-zinc-400 mb-1">Before Photo</label>
+            <input id="visitBeforePhotoInput" type="file" accept="image/*"
+              class="w-full text-xs text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
           </div>
           <div>
-            <label class="block text-xs text-zinc-400 mb-1">Result Photo</label>
-            <input id="visitPhotoInput" type="file" accept="image/*"
+            <label class="block text-xs text-zinc-400 mb-1">After Photo</label>
+            <input id="visitAfterPhotoInput" type="file" accept="image/*"
               class="w-full text-xs text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
           </div>
         </div>
 
+        <!-- Extra Photos Underneath -->
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Extra Photos</label>
+          <input id="visitExtraPhotosInput" type="file" accept="image/*" multiple
+            class="w-full text-xs text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
+        </div>
+
         <button type="submit" id="saveVisitBtn"
           class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl py-2.5 text-sm">
-          Save Formula Visit
+          Save Formula
         </button>
       </form>
     </div>
@@ -536,18 +583,14 @@
     let lowStockOnly = false;
     let bulkQueue = [];
 
-    // Scanners
     let stockQrScanner = null;
     let stockScannerActive = false;
-    let lastScanTime = 0;
-    let pendingStockBarcode = null;
+    let scannedBarcodeValue = null;
     let visitQrScanner = null;
     let visitScannerActive = false;
     const barcodeMap = JSON.parse(localStorage.getItem('colorbook_barcode_map') || '{}');
 
-    // =========================================================================
     // AUTH
-    // =========================================================================
     async function initAuth() {
       const { data: { session } } = await supabase.auth.getSession();
       handleSession(session);
@@ -579,31 +622,28 @@
 
     document.getElementById('logoutBtn').addEventListener('click', () => supabase.auth.signOut());
 
-    // =========================================================================
-    // 2-PAGE NAVIGATION
-    // =========================================================================
+    // 2-PAGE NAV
     function switchPage(page) {
       const isLog = page === 'log';
       document.getElementById('pageColourLog').classList.toggle('hidden', !isLog);
       document.getElementById('pageStockTracking').classList.toggle('hidden', isLog);
-
       document.getElementById('navColourLogBtn').className = isLog
         ? 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 transition'
         : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition';
-
       document.getElementById('navStockBtn').className = !isLog
         ? 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 transition flex items-center gap-1.5'
         : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition flex items-center gap-1.5';
-
-      if (!isLog) loadStock();
+      if (!isLog) {
+        loadStock();
+      } else {
+        pauseStockScanner();
+      }
     }
 
     document.getElementById('navColourLogBtn').addEventListener('click', () => switchPage('log'));
     document.getElementById('navStockBtn').addEventListener('click', () => switchPage('stock'));
 
-    // =========================================================================
-    // POPULATE SHADE SELECTS
-    // =========================================================================
+    // SELECT HELPERS
     function populateShadeSelect(el, placeholder, lineFilter = null) {
       el.innerHTML = `<option value="">${placeholder}</option>`;
       const list = lineFilter ? SHADES.filter(s => s.line === lineFilter) : SHADES;
@@ -622,15 +662,25 @@
       });
     }
 
+    function bindLineToShadeSelect(lineSelectId, shadeSelectId) {
+      const lineEl = document.getElementById(lineSelectId);
+      const shadeEl = document.getElementById(shadeSelectId);
+      populateShadeSelect(shadeEl, 'Choose colour...');
+      lineEl.addEventListener('change', () => {
+        populateShadeSelect(shadeEl, 'Choose colour...', lineEl.value || null);
+      });
+    }
+
+    bindLineToShadeSelect('scanLineSelect', 'scanShadeSelect');
+    bindLineToShadeSelect('bulkLineSelect', 'bulkShadeSelect');
+    bindLineToShadeSelect('usedLineSelect', 'usedShadeSelect');
+
     const fashionSel = document.getElementById('primienceFashionSelect');
     const enrichSel  = document.getElementById('primienceEnrichSelect');
     const ultistSel  = document.getElementById('ultistSelect');
     populateShadeSelect(fashionSel, '+ Primience...', 'fashion');
-    populateShadeSelect(enrichSel,  '+ Enrich (Grey)...', 'enrich');
+    populateShadeSelect(enrichSel,  '+ Enrich...', 'enrich');
     populateShadeSelect(ultistSel,  '+ ULTIST...', 'ultist');
-    populateShadeSelect(document.getElementById('stockLinkShadeSelect'), 'Choose shade...');
-    populateShadeSelect(document.getElementById('bulkShadeSelect'), 'Select shade to add...');
-    populateShadeSelect(document.getElementById('adjustShadeSelect'), 'Select shade...');
 
     [fashionSel, enrichSel, ultistSel].forEach(sel => {
       sel.addEventListener('change', () => {
@@ -641,52 +691,12 @@
       });
     });
 
-    // =========================================================================
-    // STOCK TRACKING (TRACK-FIRST LIST + SCAN / BULK / WEIGH DRAWER)
-    // =========================================================================
+    // STOCK TRACKING
     async function loadStock() {
-      let { data, error } = await supabase.from('dye_stock').select('*').order('line').order('shade_name');
-      if (error) {
-        console.error('Stock load error:', error);
-        return;
-      }
-      if (!data || data.length === 0) {
-        await seedStockDirect();
-        const res = await supabase.from('dye_stock').select('*').order('line').order('shade_name');
-        data = res.data || [];
-      }
-      stockRows = data;
+      const { data, error } = await supabase.from('dye_stock').select('*').order('line').order('shade_name');
+      if (error) return;
+      stockRows = data || [];
       renderStock();
-    }
-
-    async function seedStockDirect() {
-      const invoiceQty = {
-        '2945431':8,'2945430':8,'2945429':4,'2945422':1,'2945421':1,'2945420':1,'2945427':1,'2945426':1,'2945425':1,
-        '2945367':2,'2945365':2,'2945372':2,'2945371':2,'2945377':2,'2945376':2,'2945375':2,'2945393':2,'2945392':2,'2945391':2,
-        '2945410':2,'2945409':2,'2945408':2,'2945400':2,'2945405':2,'2945404':2,'2945403':2,'2945398':4,'2945397':3,'2945396':2,
-        '2945419':2,'2945418':2,'2945417':2,'2945448':3,'2945444':2,'2945442':2,'2945440':2,'2945443':2,
-        '93547':1,'93546':4,'93520':3,'93545':2,'93544':2,'3008127':3,'3008163':2,'3008130':3,
-        '3008164':2,'3008124':2,'3008098':4,'3008160':5,'3008166':4,'3008152':2,
-        '93527':3,'3008149':4,'93526':2,'93525':2,'3008094':4,'3008158':3,'3008143':2,
-        '93540':1,'93519':2,'93535':2,'93534':2,'93507':2,'3008141':2,'3008099':5,'3008109':4,'93502':2,'93501':2,
-        '93554':5,'3008123':6,'93553':2,'93550':2,'3008169':2,'3008128':4,'3008100':5,'3008165':4,'3008156':2,
-        '93495':11,'93625':2,'93626':2
-      };
-      const payload = SHADES.map(s => {
-        const qty = invoiceQty[s.code] || 0;
-        return {
-          user_id: currentUser.id,
-          item_code: s.code,
-          line: s.line,
-          shade_group: s.group,
-          shade_name: s.name,
-          tone: s.tone,
-          hex: s.hex,
-          tubes_ordered: qty,
-          remaining_grams: qty * 80
-        };
-      });
-      await supabase.from('dye_stock').upsert(payload, { onConflict: 'user_id,item_code', ignoreDuplicates: true });
     }
 
     function renderStock() {
@@ -712,7 +722,7 @@
 
       const container = document.getElementById('stockListContainer');
       if (!filtered.length) {
-        container.innerHTML = `<div class="text-center text-xs text-zinc-500 py-10">No shades match this filter. Tap <strong class="text-zinc-300">+ Add / Adjust Stock</strong> above to load or scan stock.</div>`;
+        container.innerHTML = `<div class="text-center text-xs text-zinc-500 py-10">No tracked stock yet. Tap <strong class="text-zinc-300">+ Add / Adjust Stock</strong> to scan, bulk add, or record used grams.</div>`;
         return;
       }
 
@@ -733,14 +743,9 @@
                 <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(r.tone)}</div>
               </div>
             </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-              <div class="text-right">
-                <div class="text-xs font-bold ${isLow ? 'text-amber-400' : 'text-emerald-400'}">${g}g</div>
-                <div class="text-[10px] text-zinc-500">${tubes} tubes</div>
-              </div>
-              <button data-quick-add="${r.id}" class="w-7 h-7 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200">+1</button>
-              <button data-quick-weigh="${r.item_code}" class="px-2.5 h-7 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-medium text-zinc-300">Edit</button>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-bold ${isLow ? 'text-amber-400' : 'text-emerald-400'}">${g}g</div>
+              <div class="text-[10px] text-zinc-500">${tubes} tubes</div>
             </div>
           </div>
         `;
@@ -768,32 +773,7 @@
 
     document.getElementById('stockSearchInput').addEventListener('input', renderStock);
 
-    document.getElementById('stockListContainer').addEventListener('click', async (e) => {
-      const addBtn = e.target.closest('[data-quick-add]');
-      if (addBtn) {
-        const row = stockRows.find(r => r.id === addBtn.dataset.quickAdd);
-        if (!row) return;
-        const next = Number(row.remaining_grams) + 80;
-        await supabase.from('dye_stock').update({ remaining_grams: next, updated_at: new Date().toISOString() }).eq('id', row.id);
-        row.remaining_grams = next;
-        renderStock();
-        return;
-      }
-
-      const editBtn = e.target.closest('[data-quick-weigh]');
-      if (editBtn) {
-        const idx = SHADES.findIndex(s => s.code === editBtn.dataset.quickWeigh);
-        openStockManager('weigh');
-        if (idx >= 0) {
-          document.getElementById('adjustShadeSelect').value = idx;
-          syncAdjustShadeFields();
-        }
-      }
-    });
-
-    // =========================================================================
-    // STOCK MANAGER MODAL (SCAN / BULK ADD / WEIGH & ADJUST)
-    // =========================================================================
+    // STOCK MANAGER MODAL (SCAN / BULK ADD / USED)
     function openStockManager(tab = 'scan') {
       document.getElementById('stockManagerModal').classList.add('open');
       switchStockManagerTab(tab);
@@ -805,27 +785,22 @@
     }
 
     function switchStockManagerTab(tab) {
-      ['scan', 'bulk', 'weigh'].forEach(t => {
+      ['scan', 'bulk', 'used'].forEach(t => {
         document.getElementById(`smTab${t[0].toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.sm-tab-btn').forEach(b => {
-        const active = b.dataset.smTab === tab;
-        b.className = active
+        b.className = b.dataset.smTab === tab
           ? 'sm-tab-btn py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950'
           : 'sm-tab-btn py-1.5 rounded-xl text-xs font-semibold text-zinc-400';
       });
-      if (tab === 'scan') {
-        startStockScanner();
-      } else {
-        pauseStockScanner();
-      }
+      if (tab === 'scan') startStockScanner();
+      else pauseStockScanner();
     }
 
     document.getElementById('openStockManagerBtn').addEventListener('click', () => openStockManager('scan'));
     document.getElementById('closeStockManagerBtn').addEventListener('click', closeStockManager);
     document.querySelectorAll('.sm-tab-btn').forEach(b => b.addEventListener('click', () => switchStockManagerTab(b.dataset.smTab)));
 
-    // Continuous Scan-to-Add (+80g per scan with 1.4s cooldown)
     async function startStockScanner() {
       if (!stockQrScanner) stockQrScanner = new Html5Qrcode('stockReader');
       if (stockScannerActive) {
@@ -837,28 +812,24 @@
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 240, height: 110 } },
           async (decoded) => {
-            const now = Date.now();
-            if (now - lastScanTime < 1400) return;
-            lastScanTime = now;
-
             const code = decoded.trim();
-            const mappedIdx = barcodeMap[code];
-            const shade = SHADES.find(s => s.code === code) || (mappedIdx !== undefined ? SHADES[mappedIdx] : null);
+            scannedBarcodeValue = code;
+            document.getElementById('scannedBarcodeDisplay').textContent = code;
 
-            if (shade) {
-              document.getElementById('stockUnknownBarcodeBox').classList.add('hidden');
-              await incrementShadeStock(shade, 80);
-            } else {
-              pendingStockBarcode = code;
-              document.getElementById('stockScannedCodeText').textContent = code;
-              document.getElementById('stockUnknownBarcodeBox').classList.remove('hidden');
+            // If already linked previously, preselect line & shade
+            const mappedIdx = barcodeMap[code];
+            if (mappedIdx !== undefined && SHADES[mappedIdx]) {
+              const s = SHADES[mappedIdx];
+              document.getElementById('scanLineSelect').value = s.line;
+              populateShadeSelect(document.getElementById('scanShadeSelect'), 'Choose colour...', s.line);
+              document.getElementById('scanShadeSelect').value = String(mappedIdx);
             }
           }
         );
         stockScannerActive = true;
       } catch (err) {
         const toast = document.getElementById('stockScanToast');
-        toast.textContent = 'Camera unavailable: ' + err.message;
+        toast.textContent = 'Camera error: ' + err.message;
         toast.classList.remove('hidden');
       }
     }
@@ -869,53 +840,29 @@
       }
     }
 
-    async function incrementShadeStock(shade, addGrams) {
-      let row = stockRows.find(r => r.item_code === shade.code);
-      if (!row) {
-        const { data } = await supabase.from('dye_stock').insert({
-          user_id: currentUser.id,
-          item_code: shade.code,
-          line: shade.line,
-          shade_group: shade.group,
-          shade_name: shade.name,
-          tone: shade.tone,
-          hex: shade.hex,
-          tubes_ordered: 1,
-          remaining_grams: addGrams
-        }).select().single();
-        if (data) stockRows.push(data);
-      } else {
-        const next = Number(row.remaining_grams) + addGrams;
-        await supabase.from('dye_stock').update({ remaining_grams: next, updated_at: new Date().toISOString() }).eq('id', row.id);
-        row.remaining_grams = next;
+    document.getElementById('confirmScanAddBtn').addEventListener('click', async () => {
+      const shadeIdx = Number(document.getElementById('scanShadeSelect').value);
+      if (Number.isNaN(shadeIdx)) return;
+      const shade = SHADES[shadeIdx];
+      if (scannedBarcodeValue) {
+        barcodeMap[scannedBarcodeValue] = shadeIdx;
+        localStorage.setItem('colorbook_barcode_map', JSON.stringify(barcodeMap));
       }
-      renderStock();
+      await addGramsToShade(shade, 80);
       const toast = document.getElementById('stockScanToast');
-      toast.textContent = `Added +${addGrams}g to ${shade.name}`;
+      toast.textContent = `Added +1 tube (80g) · ${shade.name}`;
       toast.classList.remove('hidden');
-    }
-
-    document.getElementById('stockSaveBarcodeBtn').addEventListener('click', async () => {
-      const idx = Number(document.getElementById('stockLinkShadeSelect').value);
-      if (!pendingStockBarcode || Number.isNaN(idx)) return;
-      barcodeMap[pendingStockBarcode] = idx;
-      localStorage.setItem('colorbook_barcode_map', JSON.stringify(barcodeMap));
-      document.getElementById('stockUnknownBarcodeBox').classList.add('hidden');
-      await incrementShadeStock(SHADES[idx], 80);
+      scannedBarcodeValue = null;
+      document.getElementById('scannedBarcodeDisplay').textContent = 'Ready for next scan...';
+      document.getElementById('scanShadeSelect').value = '';
     });
 
-    // Bulk Add Tab
-    document.getElementById('seedInvoiceStockBtn').addEventListener('click', async () => {
-      await seedStockDirect();
-      await loadStock();
-      alert('Invoice stock synced!');
-    });
-
+    // Bulk Add Queue
     document.getElementById('addToBulkQueueBtn').addEventListener('click', () => {
-      const idx = Number(document.getElementById('bulkShadeSelect').value);
+      const shadeIdx = Number(document.getElementById('bulkShadeSelect').value);
       const qty = Math.max(1, Number(document.getElementById('bulkTubesQtyInput').value) || 1);
-      if (Number.isNaN(idx)) return;
-      const shade = SHADES[idx];
+      if (Number.isNaN(shadeIdx)) return;
+      const shade = SHADES[shadeIdx];
       const existing = bulkQueue.find(b => b.shade.code === shade.code);
       if (existing) existing.qty += qty;
       else bulkQueue.push({ shade, qty });
@@ -924,10 +871,9 @@
 
     function renderBulkQueue() {
       const list = document.getElementById('bulkQueueList');
-      const commitBtn = document.getElementById('commitBulkQueueBtn');
-      commitBtn.classList.toggle('hidden', bulkQueue.length === 0);
+      document.getElementById('commitBulkQueueBtn').classList.toggle('hidden', bulkQueue.length === 0);
       list.innerHTML = bulkQueue.map((b, i) => `
-        <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs">
+        <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs">
           <span>${b.shade.name} <strong class="text-emerald-400">+${b.qty} tubes (${b.qty * 80}g)</strong></span>
           <button type="button" data-bulk-del="${i}" class="text-zinc-500 hover:text-rose-400">✕</button>
         </div>
@@ -943,14 +889,14 @@
 
     document.getElementById('commitBulkQueueBtn').addEventListener('click', async () => {
       for (const item of bulkQueue) {
-        await incrementShadeStock(item.shade, item.qty * 80);
+        await addGramsToShade(item.shade, item.qty * 80);
       }
       bulkQueue = [];
       renderBulkQueue();
       closeStockManager();
     });
 
-    // Weigh / Adjust Tab
+    // Used / Scale Weigh Tab
     const sealedInput = document.getElementById('sealedTubeWeightInput');
     const tareInput = document.getElementById('emptyTareWeightInput');
     if (localStorage.getItem('colorbook_empty_tare')) tareInput.value = localStorage.getItem('colorbook_empty_tare');
@@ -970,16 +916,6 @@
       updateWeighPreview();
     });
 
-    function syncAdjustShadeFields() {
-      const idx = Number(document.getElementById('adjustShadeSelect').value);
-      if (Number.isNaN(idx)) return;
-      const row = stockRows.find(r => r.item_code === SHADES[idx].code);
-      const curGrams = row ? Number(row.remaining_grams) : 0;
-      document.getElementById('weighScaleInput').value = '';
-      document.getElementById('weighExtraTubesInput').value = Math.floor(curGrams / 80);
-      updateWeighPreview();
-    }
-
     function updateWeighPreview() {
       const gross = Number(document.getElementById('weighScaleInput').value) || 0;
       const tare = Number(tareInput.value) || 18;
@@ -990,29 +926,47 @@
       return total;
     }
 
-    document.getElementById('adjustShadeSelect').addEventListener('change', syncAdjustShadeFields);
     document.getElementById('weighScaleInput').addEventListener('input', updateWeighPreview);
     document.getElementById('weighExtraTubesInput').addEventListener('input', updateWeighPreview);
 
     document.getElementById('confirmWeighBtn').addEventListener('click', async () => {
-      const idx = Number(document.getElementById('adjustShadeSelect').value);
-      if (Number.isNaN(idx)) return;
-      const shade = SHADES[idx];
+      const shadeIdx = Number(document.getElementById('usedShadeSelect').value);
+      if (Number.isNaN(shadeIdx)) return;
+      const shade = SHADES[shadeIdx];
       const total = updateWeighPreview();
-      const row = stockRows.find(r => r.item_code === shade.code);
-      if (row) {
-        await supabase.from('dye_stock').update({ remaining_grams: total, updated_at: new Date().toISOString() }).eq('id', row.id);
-        row.remaining_grams = total;
-      } else {
-        await incrementShadeStock(shade, total);
-      }
-      renderStock();
+      await setShadeGrams(shade, total);
       closeStockManager();
     });
 
-    // =========================================================================
-    // COLOUR LOG (CLIENTS, FORMULAS, MIXER & VISIT SCANNER)
-    // =========================================================================
+    async function addGramsToShade(shade, deltaGrams) {
+      const existing = stockRows.find(r => r.item_code === shade.code);
+      const next = Math.max(0, (existing ? Number(existing.remaining_grams) : 0) + deltaGrams);
+      await setShadeGrams(shade, next);
+    }
+
+    async function setShadeGrams(shade, grams) {
+      const existing = stockRows.find(r => r.item_code === shade.code);
+      if (existing) {
+        await supabase.from('dye_stock').update({ remaining_grams: grams, updated_at: new Date().toISOString() }).eq('id', existing.id);
+        existing.remaining_grams = grams;
+      } else {
+        const { data } = await supabase.from('dye_stock').insert({
+          user_id: currentUser.id,
+          item_code: shade.code,
+          line: shade.line,
+          shade_group: shade.group,
+          shade_name: shade.name,
+          tone: shade.tone,
+          hex: shade.hex,
+          tubes_ordered: Math.ceil(grams / 80),
+          remaining_grams: grams
+        }).select().single();
+        if (data) stockRows.push(data);
+      }
+      renderStock();
+    }
+
+    // COLOUR LOG (NO PHONE, DATE + TIME, NO PROCESSING NOTES, BEFORE/AFTER + EXTRA PHOTOS)
     async function loadClients() {
       const { data } = await supabase.from('clients').select('*').order('created_at', { ascending: false });
       clients = data || [];
@@ -1021,7 +975,7 @@
 
     function renderClientList() {
       const q = document.getElementById('clientSearch').value.toLowerCase();
-      const filtered = clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q));
+      const filtered = clients.filter(c => c.name.toLowerCase().includes(q));
       const el = document.getElementById('clientList');
       if (!filtered.length) {
         el.innerHTML = `<p class="text-xs text-zinc-500 p-6 text-center">No clients yet. Tap + Client above.</p>`;
@@ -1031,7 +985,6 @@
         <button data-client-id="${c.id}"
           class="w-full text-left p-3.5 rounded-2xl border transition ${c.id === selectedClientId ? 'bg-zinc-800 border-zinc-600' : 'bg-zinc-900 border-zinc-800/80 hover:border-zinc-700'}">
           <div class="text-sm font-semibold">${escapeHtml(c.name)}</div>
-          <div class="text-[11px] text-zinc-400 mt-0.5">${escapeHtml(c.phone || 'No phone')}</div>
         </button>
       `).join('');
     }
@@ -1043,7 +996,6 @@
       if (!btn) return;
       selectedClientId = btn.dataset.clientId;
       renderClientList();
-      // Mobile view switch: hide list column, show detail column cleanly
       document.getElementById('clientListColumn').classList.add('hidden', 'lg:flex');
       document.getElementById('clientDetailColumn').classList.remove('hidden');
       document.getElementById('clientDetailColumn').classList.add('flex');
@@ -1064,7 +1016,6 @@
       document.getElementById('noClientSelected').classList.add('hidden');
       document.getElementById('clientDetailPanel').classList.remove('hidden');
       document.getElementById('detailClientName').textContent = client.name;
-      document.getElementById('detailClientMeta').textContent = client.phone || 'No phone saved';
 
       const notesEl = document.getElementById('detailClientNotes');
       notesEl.textContent = client.notes || '';
@@ -1076,20 +1027,36 @@
         list.innerHTML = `<div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-8 text-center text-xs text-zinc-500">No formulas logged yet. Tap + Formula above.</div>`;
         return;
       }
-      list.innerHTML = visits.map(v => `
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-zinc-200">${escapeHtml(v.service || 'Colour Service')}</span>
-            <span class="text-[11px] text-zinc-400">${escapeHtml(v.visit_date)}</span>
+
+      list.innerHTML = visits.map(v => {
+        const extras = Array.isArray(v.extra_photos) ? v.extra_photos : [];
+        return `
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-zinc-200">${escapeHtml(v.service || 'Colour Service')}</span>
+              <span class="text-[11px] text-zinc-400">${escapeHtml(v.visit_date)}${v.visit_time ? ` · ${escapeHtml(v.visit_time)}` : ''}</span>
+            </div>
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-xs text-emerald-300 font-medium">${escapeHtml(v.formula)}</div>
+            ${(v.before_photo_url || v.after_photo_url) ? `
+              <div class="grid grid-cols-2 gap-2">
+                ${v.before_photo_url ? `<div><div class="text-[10px] text-zinc-400 mb-1">Before</div><img src="${escapeHtml(v.before_photo_url)}" class="rounded-xl w-full max-h-48 object-cover border border-zinc-800" /></div>` : ''}
+                ${v.after_photo_url ? `<div><div class="text-[10px] text-zinc-400 mb-1">After</div><img src="${escapeHtml(v.after_photo_url)}" class="rounded-xl w-full max-h-48 object-cover border border-zinc-800" /></div>` : ''}
+              </div>
+            ` : ''}
+            ${extras.length ? `
+              <div>
+                <div class="text-[10px] text-zinc-400 mb-1">Extra Photos</div>
+                <div class="grid grid-cols-3 gap-2">
+                  ${extras.map(url => `<img src="${escapeHtml(url)}" class="rounded-xl w-full h-24 object-cover border border-zinc-800" />`).join('')}
+                </div>
+              </div>
+            ` : ''}
           </div>
-          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-xs text-emerald-300 font-medium">${escapeHtml(v.formula)}</div>
-          ${v.notes ? `<p class="text-xs text-zinc-400">${escapeHtml(v.notes)}</p>` : ''}
-          ${v.photo_url ? `<img src="${escapeHtml(v.photo_url)}" class="rounded-xl max-h-60 object-cover border border-zinc-800" />` : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    // Mixer Logic
+    // Mixer
     function addShadeToMixer(shade, grams = 30, dev = '6%') {
       const existing = mixerItems.find(m => m.shade.code === shade.code && m.dev === dev);
       if (existing) existing.grams += grams;
@@ -1103,7 +1070,7 @@
       document.getElementById('ratioDisplayLabel').textContent = `1 : ${ratio}`;
 
       if (!mixerItems.length) {
-        list.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Select a shade from the 3 dropdowns above or scan a tube.</p>`;
+        list.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Pick a shade from the 3 dropdowns above or scan a tube.</p>`;
       } else {
         list.innerHTML = mixerItems.map((item, idx) => `
           <div class="flex items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-xl p-2">
@@ -1185,7 +1152,7 @@
     }
     document.getElementById('closeVisitScannerBtn').addEventListener('click', pauseVisitScanner);
 
-    // Client & Visit Modals
+    // Modals & Save
     document.getElementById('openNewClientBtn').addEventListener('click', () => document.getElementById('newClientModal').classList.add('open'));
     document.getElementById('closeNewClientBtn').addEventListener('click', () => document.getElementById('newClientModal').classList.remove('open'));
     document.getElementById('newClientForm').addEventListener('submit', async (e) => {
@@ -1193,7 +1160,6 @@
       const { data, error } = await supabase.from('clients').insert({
         user_id: currentUser.id,
         name: document.getElementById('clientNameInput').value.trim(),
-        phone: document.getElementById('clientPhoneInput').value.trim(),
         notes: document.getElementById('clientNotesInput').value.trim()
       }).select().single();
       if (!error && data) {
@@ -1217,7 +1183,9 @@
       mixerItems = [];
       renderMixer();
       document.getElementById('newVisitForm').reset();
-      document.getElementById('visitDateInput').valueAsDate = new Date();
+      const now = new Date();
+      document.getElementById('visitDateInput').value = now.toISOString().slice(0, 10);
+      document.getElementById('visitTimeInput').value = now.toTimeString().slice(0, 5);
       document.getElementById('deductStockCheckbox').checked = true;
       document.getElementById('newVisitModal').classList.add('open');
     });
@@ -1227,28 +1195,41 @@
       document.getElementById('newVisitModal').classList.remove('open');
     });
 
+    async function uploadFormulaPhoto(file, prefix) {
+      const path = `${currentUser.id}/${Date.now()}-${prefix}-${file.name}`;
+      const { error } = await supabase.storage.from('formula-photos').upload(path, file);
+      if (error) return null;
+      return supabase.storage.from('formula-photos').getPublicUrl(path).data.publicUrl;
+    }
+
     document.getElementById('newVisitForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!selectedClientId) return;
       const btn = document.getElementById('saveVisitBtn');
       btn.disabled = true;
 
-      let photoUrl = null;
-      const file = document.getElementById('visitPhotoInput').files[0];
-      if (file) {
-        const path = `${currentUser.id}/${Date.now()}-${file.name}`;
-        const { error: upErr } = await supabase.storage.from('formula-photos').upload(path, file);
-        if (!upErr) photoUrl = supabase.storage.from('formula-photos').getPublicUrl(path).data.publicUrl;
+      const beforeFile = document.getElementById('visitBeforePhotoInput').files[0];
+      const afterFile = document.getElementById('visitAfterPhotoInput').files[0];
+      const extraFiles = Array.from(document.getElementById('visitExtraPhotosInput').files || []);
+
+      const beforeUrl = beforeFile ? await uploadFormulaPhoto(beforeFile, 'before') : null;
+      const afterUrl = afterFile ? await uploadFormulaPhoto(afterFile, 'after') : null;
+      const extraUrls = [];
+      for (const f of extraFiles) {
+        const u = await uploadFormulaPhoto(f, 'extra');
+        if (u) extraUrls.push(u);
       }
 
       const { error } = await supabase.from('visits').insert({
         user_id: currentUser.id,
         client_id: selectedClientId,
         visit_date: document.getElementById('visitDateInput').value,
+        visit_time: document.getElementById('visitTimeInput').value,
         service: document.getElementById('visitServiceInput').value.trim(),
         formula: document.getElementById('visitFormulaInput').value.trim(),
-        notes: document.getElementById('visitNotesInput').value.trim(),
-        photo_url: photoUrl
+        before_photo_url: beforeUrl,
+        after_photo_url: afterUrl,
+        extra_photos: extraUrls
       });
 
       if (!error && document.getElementById('deductStockCheckbox').checked && mixerItems.length) {
