@@ -2,43 +2,67 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ColorBook — Nathan No.9 Hair Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body { background: #09090b; color: #fafafa; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; }
-    .modal-backdrop { display: none; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: pan-y;
+      background: #09090b;
+      color: #fafafa;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    }
+    .app-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(6px);
+      overscroll-behavior: none;
+    }
     .modal-backdrop.open { display: flex; }
     input[type="range"] { accent-color: #fafafa; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen bg-zinc-950 text-zinc-100">
+<body class="bg-zinc-950 text-zinc-100 select-none">
 
   <!-- AUTH SCREEN -->
-  <div id="authView" class="min-h-screen flex items-center justify-center p-4">
+  <div id="authView" class="w-full h-full flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-5">
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-950 font-bold text-lg mb-1">N9</div>
         <h1 class="text-xl font-semibold tracking-tight">ColorBook</h1>
-        <p class="text-xs text-zinc-400">Nathan No.9 Hair Studio · Salon Portal</p>
+        <p class="text-xs text-zinc-400">Nathan No.9 Hair Studio</p>
       </div>
 
       <form id="loginForm" class="space-y-3">
         <div>
           <label class="block text-xs text-zinc-400 mb-1">Email</label>
           <input id="loginEmail" type="email" required autocomplete="email" placeholder="salon@nathanno9.com"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500" />
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500 select-text" />
         </div>
         <div>
           <label class="block text-xs text-zinc-400 mb-1">Password</label>
           <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500" />
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500 select-text" />
         </div>
         <p id="authError" class="text-xs text-rose-400 hidden"></p>
         <button type="submit" id="loginBtn"
@@ -49,187 +73,246 @@
     </div>
   </div>
 
-  <!-- MAIN APP -->
-  <div id="appView" class="hidden min-h-screen flex flex-col">
-    <!-- Top Header & 2-Page Switcher -->
-    <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur border-b border-zinc-800/80">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
+  <!-- MAIN APP SHELL -->
+  <div id="appView" class="hidden w-full h-full flex flex-col">
+    <!-- Single-Row Compact Top Bar -->
+    <header class="shrink-0 bg-zinc-950/95 border-b border-zinc-800/80 px-3 py-2.5">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <div class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-950 font-bold text-xs flex items-center justify-center">N9</div>
-          <div>
-            <div class="text-sm font-semibold leading-tight">ColorBook</div>
-            <div class="text-[11px] text-zinc-400">Shiseido Primience &amp; ULTIST</div>
-          </div>
+          <span class="hidden sm:inline text-sm font-semibold tracking-tight">ColorBook</span>
         </div>
 
-        <!-- 2-PAGE NAVIGATION -->
         <nav class="flex items-center bg-zinc-900 border border-zinc-800 rounded-2xl p-1">
           <button id="navColourLogBtn"
-            class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 transition">
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 transition">
             Colour Log
           </button>
           <button id="navStockBtn"
-            class="px-4 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition flex items-center gap-1.5">
-            <span>Stock Tracking</span>
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition flex items-center gap-1.5">
+            <span>Stock</span>
             <span id="lowStockNavBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">0</span>
           </button>
         </nav>
 
-        <button id="logoutBtn" class="text-xs text-zinc-400 hover:text-white px-2.5 py-1.5 rounded-lg border border-zinc-800">
-          Sign Out
+        <button id="logoutBtn" title="Sign Out"
+          class="text-xs text-zinc-400 hover:text-white px-2.5 py-1.5 rounded-xl border border-zinc-800 shrink-0">
+          Out
         </button>
       </div>
     </header>
-
-    <!-- ========================================================= -->
+        <!-- ========================================================= -->
     <!-- PAGE 1: COLOUR LOG                                        -->
     <!-- ========================================================= -->
-    <main id="pageColourLog" class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Left: Client List -->
-      <section class="lg:col-span-4 space-y-3">
-        <div class="flex items-center gap-2">
-          <input id="clientSearch" type="search" placeholder="Search client name or phone..."
-            class="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-zinc-600" />
+    <main id="pageColourLog" class="flex-1 min-h-0 max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12">
+      <!-- Client List Column -->
+      <section id="clientListColumn" class="lg:col-span-4 h-full flex flex-col border-r border-zinc-800/60 p-3 gap-2.5 min-h-0">
+        <div class="flex items-center gap-2 shrink-0">
+          <input id="clientSearch" type="search" placeholder="Search client..."
+            class="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-zinc-600 select-text" />
           <button id="openNewClientBtn"
-            class="bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs px-3.5 py-2 rounded-xl whitespace-nowrap">
+            class="bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs px-3 py-2 rounded-xl whitespace-nowrap">
             + Client
           </button>
         </div>
-        <div id="clientList" class="space-y-2 max-h-[75vh] overflow-y-auto pr-1"></div>
+        <div id="clientList" class="app-scroll flex-1 space-y-2 pr-0.5"></div>
       </section>
 
-      <!-- Right: Client Profile & Visit History -->
-      <section class="lg:col-span-8">
-        <div id="noClientSelected" class="bg-zinc-900/50 border border-zinc-800/80 rounded-3xl p-10 text-center space-y-2">
-          <p class="text-sm font-medium text-zinc-300">Select a client on the left</p>
-          <p class="text-xs text-zinc-500">Or tap <span class="text-zinc-300 font-medium">+ Client</span> to log a new colour formula.</p>
+      <!-- Client Detail & Formula History -->
+      <section id="clientDetailColumn" class="hidden lg:flex lg:col-span-8 h-full flex-col p-3 min-h-0">
+        <div id="noClientSelected" class="hidden lg:flex flex-1 items-center justify-center text-center p-8">
+          <div class="space-y-1">
+            <p class="text-sm font-medium text-zinc-300">Select a client</p>
+            <p class="text-xs text-zinc-500">Pick a client on the left or tap + Client.</p>
+          </div>
         </div>
 
-        <div id="clientDetailPanel" class="hidden space-y-4">
-          <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 id="detailClientName" class="text-lg font-semibold"></h2>
+        <div id="clientDetailPanel" class="hidden flex-1 flex flex-col gap-3 min-h-0">
+          <!-- Back button for mobile -->
+          <button id="mobileBackToClientsBtn" class="lg:hidden self-start text-xs text-zinc-300 flex items-center gap-1 py-1">
+            <span>← All Clients</span>
+          </button>
+
+          <div class="shrink-0 bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 id="detailClientName" class="text-base font-semibold truncate"></h2>
               <p id="detailClientMeta" class="text-xs text-zinc-400 mt-0.5"></p>
-              <p id="detailClientNotes" class="text-xs text-zinc-300 mt-2 bg-zinc-950/70 border border-zinc-800/80 rounded-xl px-3 py-2 hidden"></p>
+              <p id="detailClientNotes" class="text-xs text-zinc-300 mt-2 bg-zinc-950/70 border border-zinc-800 rounded-xl px-2.5 py-1.5 hidden"></p>
             </div>
-            <div class="flex items-center gap-2">
-              <button id="deleteClientBtn" class="text-xs text-rose-400 hover:text-rose-300 px-3 py-2 rounded-xl border border-zinc-800">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="deleteClientBtn" class="text-xs text-rose-400 hover:text-rose-300 px-2.5 py-2 rounded-xl border border-zinc-800">
                 Delete
               </button>
-              <button id="openNewVisitBtn" class="bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs px-4 py-2 rounded-xl">
-                + New Formula Visit
+              <button id="openNewVisitBtn" class="bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs px-3.5 py-2 rounded-xl">
+                + Formula
               </button>
             </div>
           </div>
 
-          <div id="visitsList" class="space-y-3"></div>
+          <div id="visitsList" class="app-scroll flex-1 space-y-2.5 pr-0.5"></div>
         </div>
       </section>
     </main>
 
     <!-- ========================================================= -->
-    <!-- PAGE 2: STOCK TRACKING                                    -->
+    <!-- PAGE 2: STOCK TRACKING (TRACK-FIRST + ADD/ADJUST BUTTON)  -->
     <!-- ========================================================= -->
-    <main id="pageStockTracking" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
-      <!-- Top Summary + Tare Calculator Card -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 bg-zinc-900 border border-zinc-800 rounded-3xl p-5 flex flex-col justify-between gap-4">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 class="text-base font-semibold">Shiseido Colour Inventory</h2>
-              <p class="text-xs text-zinc-400">80g net per tube · Seeded from Invoices #00035646, #00035688 &amp; #00035722</p>
-            </div>
-            <button id="seedStockBtn"
-              class="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-xl border border-zinc-700">
-              Sync / Seed Invoice Stock
-            </button>
+    <main id="pageStockTracking" class="hidden flex-1 min-h-0 max-w-5xl w-full mx-auto flex flex-col p-3 gap-2.5">
+      <!-- Compact Top Summary + Primary Action Button -->
+      <div class="shrink-0 flex items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-2xl p-3">
+        <div class="flex items-center gap-4">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-zinc-400">In Stock</div>
+            <div class="text-sm font-bold"><span id="statTotalGrams">0g</span> <span class="text-xs font-normal text-zinc-400">(<span id="statTotalTubes">0</span> tubes)</span></div>
           </div>
-
-          <div class="grid grid-cols-3 gap-3">
-            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3">
-              <div class="text-[11px] text-zinc-400">Total Remaining</div>
-              <div id="statTotalGrams" class="text-lg font-bold mt-0.5">0g</div>
-              <div id="statTotalTubes" class="text-[11px] text-zinc-500">0.0 tubes eq.</div>
-            </div>
-            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3">
-              <div class="text-[11px] text-zinc-400">Shades Tracked</div>
-              <div id="statShadeCount" class="text-lg font-bold mt-0.5">0</div>
-              <div class="text-[11px] text-zinc-500">3 Shiseido lines</div>
-            </div>
-            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3">
-              <div class="text-[11px] text-zinc-400">Low Stock (&lt; 80g)</div>
-              <div id="statLowStockCount" class="text-lg font-bold text-amber-400 mt-0.5">0</div>
-              <div class="text-[11px] text-zinc-500">Under 1 full tube</div>
-            </div>
+          <div class="h-6 w-px bg-zinc-800"></div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-zinc-400">Low (&lt;80g)</div>
+            <div id="statLowStockCount" class="text-sm font-bold text-amber-400">0</div>
           </div>
         </div>
 
-        <!-- Scale Tare Weight Helper -->
-        <div class="lg:col-span-5 bg-zinc-900 border border-zinc-800 rounded-3xl p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold">Opened Tube Scale Calculator</h3>
-            <span class="text-[11px] text-zinc-400">Net = 80g</span>
-          </div>
-          <p class="text-xs text-zinc-400 leading-relaxed">
-            1. Weigh one <strong class="text-zinc-200">sealed full tube</strong> to auto-calculate empty tube tare weight.<br/>
-            2. Weigh any opened tube and tap <strong class="text-zinc-200">Weigh</strong> on its row below.
-          </p>
-          <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <div>
-              <label class="block text-[11px] text-zinc-400 mb-1">Sealed Full Tube (g)</label>
-              <input id="sealedTubeWeightInput" type="number" step="0.1" placeholder="e.g. 98.0"
-                class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-zinc-400 mb-1">Empty Tube Tare (g)</label>
-              <input id="emptyTareWeightInput" type="number" step="0.1" value="18.0"
-                class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-emerald-300 font-semibold focus:outline-none" />
-            </div>
-          </div>
-        </div>
+        <button id="openStockManagerBtn"
+          class="bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs px-3.5 py-2.5 rounded-xl shadow shrink-0">
+          + Add / Adjust Stock
+        </button>
       </div>
 
-      <!-- Filter Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button data-stock-line="all" class="stock-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950">All Lines</button>
-          <button data-stock-line="fashion" class="stock-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800">Primience (Fashion)</button>
-          <button data-stock-line="enrich" class="stock-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800">Primience Enrich</button>
-          <button data-stock-line="ultist" class="stock-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800">ULTIST</button>
-          <button id="toggleLowStockOnlyBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-amber-300 border border-zinc-800">
-            Low Stock Only
-          </button>
+      <!-- Line Filter Pills + Search -->
+      <div class="shrink-0 space-y-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button data-stock-line="all" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 shrink-0">All (<span id="countAll">0</span>)</button>
+          <button data-stock-line="fashion" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">Primience</button>
+          <button data-stock-line="enrich" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">Enrich</button>
+          <button data-stock-line="ultist" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">ULTIST</button>
+          <button id="toggleLowStockOnlyBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-amber-300 border border-zinc-800 shrink-0">Low Stock</button>
         </div>
 
         <input id="stockSearchInput" type="search" placeholder="Search shade (e.g. CB 7, IV/9, CL/0)..."
-          class="w-full sm:w-64 bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none" />
+          class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none select-text" />
       </div>
 
-      <!-- Stock Table -->
-      <div class="bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-400 bg-zinc-950/60">
-                <th class="py-3 px-4">Shade</th>
-                <th class="py-3 px-3">Line</th>
-                <th class="py-3 px-3">Remaining</th>
-                <th class="py-3 px-3">Tubes Eq.</th>
-                <th class="py-3 px-4 text-right">Quick Adjust</th>
-              </tr>
-            </thead>
-            <tbody id="stockTableBody" class="divide-y divide-zinc-800/70 text-xs"></tbody>
-          </table>
+      <!-- Tracked Shade List (Scrollable Container) -->
+      <div id="stockListContainer" class="app-scroll flex-1 space-y-1.5 pr-0.5"></div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: ADD / ADJUST STOCK (SCAN, BULK ADD, WEIGH/ADJUST)  -->
+  <!-- ========================================================= -->
+  <div id="stockManagerModal" class="modal-backdrop items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-lg p-5 max-h-[90vh] flex flex-col gap-3.5">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="text-base font-semibold">Add or Adjust Stock</h3>
+        <button id="closeStockManagerBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
+      </div>
+
+      <!-- 3 Mode Tabs -->
+      <div class="grid grid-cols-3 gap-1 bg-zinc-950 border border-zinc-800 rounded-2xl p-1 shrink-0">
+        <button data-sm-tab="scan" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950">Scan Tube</button>
+        <button data-sm-tab="bulk" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold text-zinc-400">Bulk Add</button>
+        <button data-sm-tab="weigh" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold text-zinc-400">Weigh / Edit</button>
+      </div>
+
+      <div class="app-scroll flex-1 space-y-3 pr-0.5">
+        <!-- TAB 1: CONTINUOUS SCAN-TO-ADD (+1 TUBE) -->
+        <div id="smTabScan" class="space-y-3">
+          <p class="text-xs text-zinc-400">Scan Shiseido boxes one by one to add <strong class="text-zinc-200">+1 tube (80g)</strong> automatically.</p>
+          <div id="stockScanToast" class="hidden bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs rounded-xl px-3 py-2 font-medium"></div>
+          <div id="stockReader" class="rounded-2xl overflow-hidden border border-zinc-800 bg-black min-h-[200px]"></div>
+
+          <!-- Unknown Barcode Linker -->
+          <div id="stockUnknownBarcodeBox" class="hidden bg-zinc-950 border border-amber-500/40 rounded-2xl p-3 space-y-2">
+            <p class="text-xs text-amber-300">New barcode <span id="stockScannedCodeText" class="font-mono font-bold"></span> — link it to a shade:</p>
+            <div class="flex gap-2">
+              <select id="stockLinkShadeSelect" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
+              <button type="button" id="stockSaveBarcodeBtn" class="bg-amber-400 text-zinc-950 font-semibold text-xs px-3.5 py-2 rounded-xl">Save &amp; +1</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: BULK ADD TUBES / INVOICE SEED -->
+        <div id="smTabBulk" class="hidden space-y-3">
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold text-zinc-200">Invoice #35646, #35688 &amp; #35722</div>
+              <div class="text-[11px] text-zinc-400">Load all 69 shades (216 tubes) if not added yet</div>
+            </div>
+            <button type="button" id="seedInvoiceStockBtn"
+              class="bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-zinc-700 shrink-0">
+              Load Invoices
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-zinc-300">Add Multiple Tubes to Queue</div>
+            <div class="flex gap-2">
+              <select id="bulkShadeSelect" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white"></select>
+              <input id="bulkTubesQtyInput" type="number" min="1" value="1"
+                class="w-16 bg-zinc-950 border border-zinc-800 rounded-xl px-2 py-2 text-xs text-center text-white select-text" />
+              <button type="button" id="addToBulkQueueBtn" class="bg-zinc-800 text-white text-xs font-semibold px-3 py-2 rounded-xl">Add</button>
+            </div>
+            <div id="bulkQueueList" class="space-y-1.5"></div>
+            <button type="button" id="commitBulkQueueBtn" class="hidden w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs py-2.5 rounded-xl">
+              Save All Queued Tubes to Stock
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: WEIGH OPENED TUBE OR SET EXACT GRAMS -->
+        <div id="smTabWeigh" class="hidden space-y-3 text-xs">
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2">
+            <div class="font-semibold text-zinc-200">Step 1: Empty Tube Tare Weight (Net = 80g)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Sealed Full Tube (g)</label>
+                <input id="sealedTubeWeightInput" type="number" step="0.1" placeholder="e.g. 98.0"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white select-text" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Empty Tube Tare (g)</label>
+                <input id="emptyTareWeightInput" type="number" step="0.1" value="18.0"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-emerald-300 font-semibold select-text" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
+            <div class="font-semibold text-zinc-200">Step 2: Adjust Shade Stock</div>
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Select Shade</label>
+              <select id="adjustShadeSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Opened Tube on Scale (g)</label>
+                <input id="weighScaleInput" type="number" step="0.1" placeholder="e.g. 62.5"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white select-text" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">+ Sealed Full Tubes</label>
+                <input id="weighExtraTubesInput" type="number" min="0" step="1" value="0"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white select-text" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2">
+              <span class="text-zinc-400">New Remaining Dye:</span>
+              <span id="weighResultPreview" class="text-sm font-bold text-emerald-400">0g</span>
+            </div>
+            <button type="button" id="confirmWeighBtn" class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl">
+              Update Shade Stock
+            </button>
+          </div>
         </div>
       </div>
-    </main>
+    </div>
   </div>
 
   <!-- ========================================================= -->
   <!-- MODAL: NEW CLIENT                                         -->
   <!-- ========================================================= -->
-  <div id="newClientModal" class="modal-backdrop fixed inset-0 z-40 bg-black/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-6 space-y-4">
+  <div id="newClientModal" class="modal-backdrop items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-semibold">New Client</h3>
         <button id="closeNewClientBtn" class="text-zinc-400 hover:text-white text-sm">✕</button>
@@ -238,17 +321,17 @@
         <div>
           <label class="block text-xs text-zinc-400 mb-1">Full Name *</label>
           <input id="clientNameInput" type="text" required placeholder="e.g. Sarah Tan"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white select-text" />
         </div>
         <div>
           <label class="block text-xs text-zinc-400 mb-1">Phone</label>
           <input id="clientPhoneInput" type="tel" placeholder="04xx xxx xxx"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white select-text" />
         </div>
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">Hair Profile / Scalp Notes</label>
-          <textarea id="clientNotesInput" rows="2" placeholder="Fine hair, sensitive scalp, 30% grey at temples..."
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none"></textarea>
+          <label class="block text-xs text-zinc-400 mb-1">Hair Profile / Notes</label>
+          <textarea id="clientNotesInput" rows="2" placeholder="Fine hair, sensitive scalp, 30% grey..."
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white select-text"></textarea>
         </div>
         <button type="submit" class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl py-2.5 text-sm">
           Save Client
@@ -258,109 +341,87 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL: NEW FORMULA VISIT (WITH 3 SHADE DROPDOWNS)         -->
+  <!-- MODAL: NEW FORMULA VISIT (3 SHADE DROPDOWNS)              -->
   <!-- ========================================================= -->
-  <div id="newVisitModal" class="modal-backdrop fixed inset-0 z-40 bg-black/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-2xl p-5 my-auto space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
+  <div id="newVisitModal" class="modal-backdrop items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-2xl p-5 max-h-[92vh] flex flex-col gap-3">
+      <div class="flex items-center justify-between shrink-0">
         <h3 class="text-base font-semibold">Log Colour Formula</h3>
         <button id="closeNewVisitBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
 
-      <form id="newVisitForm" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <form id="newVisitForm" class="app-scroll flex-1 space-y-3.5 pr-0.5">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs text-zinc-400 mb-1">Visit Date</label>
+            <label class="block text-xs text-zinc-400 mb-1">Date</label>
             <input id="visitDateInput" type="date" required
-              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
           </div>
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Service / Zone</label>
-            <input id="visitServiceInput" type="text" placeholder="e.g. Full Head Tint / Root Melt + Toner"
-              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+            <input id="visitServiceInput" type="text" placeholder="Full Head / Root Melt"
+              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white select-text" />
           </div>
         </div>
 
-        <!-- 3 SEPARATE SHISEIDO SHADE DROPDOWNS + SCANNER -->
-        <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3.5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-zinc-200">Add Shade to Colour Mixer</span>
-            <button type="button" id="openScannerBtn"
-              class="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-100 px-3 py-1.5 rounded-xl border border-zinc-700 flex items-center gap-1.5">
-              <span>Scan Box Barcode</span>
+        <!-- 3 Separate Shiseido Shade Dropdowns -->
+        <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-zinc-200">Add Shade to Bowl</span>
+            <button type="button" id="openVisitScannerBtn"
+              class="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-100 px-2.5 py-1 rounded-xl border border-zinc-700">
+              Scan Tube
             </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <select id="primienceFashionSelect"
-              class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
-              <option value="">+ Primience (Fashion)...</option>
-            </select>
-
-            <select id="primienceEnrichSelect"
-              class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
-              <option value="">+ Primience Enrich...</option>
-            </select>
-
-            <select id="ultistSelect"
-              class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
-              <option value="">+ ULTIST...</option>
-            </select>
+            <select id="primienceFashionSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
+            <select id="primienceEnrichSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
+            <select id="ultistSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
           </div>
 
-          <!-- Barcode Scanner Box (uses pauseScanner on close) -->
-          <div id="scannerContainer" class="hidden space-y-2 pt-1">
-            <div id="reader" class="rounded-xl overflow-hidden border border-zinc-800"></div>
-            <div id="unknownBarcodePanel" class="hidden bg-zinc-900 border border-amber-500/40 rounded-xl p-2.5 space-y-2">
-              <p class="text-[11px] text-amber-300">Unknown barcode: <span id="scannedCodeLabel" class="font-mono"></span></p>
-              <div class="flex gap-2">
-                <select id="linkShadeSelect" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white"></select>
-                <button type="button" id="saveBarcodeLinkBtn" class="bg-amber-400 text-zinc-950 font-semibold text-xs px-3 py-1.5 rounded-lg">Link</button>
-              </div>
-            </div>
-            <button type="button" id="closeScannerBtn" class="w-full text-xs text-zinc-400 hover:text-white py-1">Close Camera</button>
+          <div id="visitScannerBox" class="hidden space-y-2">
+            <div id="visitReader" class="rounded-xl overflow-hidden border border-zinc-800"></div>
+            <button type="button" id="closeVisitScannerBtn" class="w-full text-xs text-zinc-400 py-1">Close Camera</button>
           </div>
 
-          <!-- Multi-Shade Bowl Stack -->
           <div id="mixerBowlList" class="space-y-2"></div>
 
-          <!-- Ratio Slider + Totals -->
-          <div class="pt-2 border-t border-zinc-800/80 space-y-2">
+          <div class="pt-2 border-t border-zinc-800 space-y-2">
             <div class="flex items-center justify-between text-xs">
               <span class="text-zinc-400">Dye : Developer Ratio</span>
-              <span id="ratioDisplayLabel" class="font-semibold text-zinc-100">1 : 1</span>
+              <span id="ratioDisplayLabel" class="font-semibold">1 : 1</span>
             </div>
             <input id="ratioSlider" type="range" min="1" max="2" step="0.5" value="1" class="w-full" />
             <div class="flex items-center justify-between text-xs bg-zinc-900 rounded-xl px-3 py-2 border border-zinc-800">
-              <span>Total Dye: <strong id="totalDyeGrams">0g</strong></span>
-              <span>Total Dev: <strong id="totalDevGrams">0g</strong></span>
-              <span>Bowl Total: <strong id="totalBowlGrams" class="text-emerald-400">0g</strong></span>
+              <span>Dye: <strong id="totalDyeGrams">0g</strong></span>
+              <span>Dev: <strong id="totalDevGrams">0g</strong></span>
+              <span>Total: <strong id="totalBowlGrams" class="text-emerald-400">0g</strong></span>
             </div>
           </div>
 
-          <label class="flex items-center gap-2 text-xs text-zinc-300 pt-1 cursor-pointer">
+          <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
             <input id="deductStockCheckbox" type="checkbox" checked class="rounded bg-zinc-900 border-zinc-700" />
-            <span>Automatically deduct used grams from Stock Tracking</span>
+            <span>Deduct used grams from Stock Tracking</span>
           </label>
         </div>
 
-        <!-- Formula Text Summary & Notes -->
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">Formula Summary (auto-filled, editable)</label>
+          <label class="block text-xs text-zinc-400 mb-1">Formula Summary</label>
           <textarea id="visitFormulaInput" rows="2" required placeholder="Formula summary..."
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"></textarea>
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white select-text"></textarea>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs text-zinc-400 mb-1">Processing Time &amp; Notes</label>
-            <input id="visitNotesInput" type="text" placeholder="e.g. 30 mins room temp, emulsified 5 mins"
-              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+            <label class="block text-xs text-zinc-400 mb-1">Processing Notes</label>
+            <input id="visitNotesInput" type="text" placeholder="30 mins, emulsify 5 mins"
+              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white select-text" />
           </div>
           <div>
-            <label class="block text-xs text-zinc-400 mb-1">Result Photo (Optional)</label>
+            <label class="block text-xs text-zinc-400 mb-1">Result Photo</label>
             <input id="visitPhotoInput" type="file" accept="image/*"
-              class="w-full text-xs text-zinc-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
+              class="w-full text-xs text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
           </div>
         </div>
 
@@ -371,138 +432,101 @@
       </form>
     </div>
   </div>
-
-  <!-- ========================================================= -->
-  <!-- MODAL: WEIGH OPENED TUBE                                  -->
-  <!-- ========================================================= -->
-  <div id="weighModal" class="modal-backdrop fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-sm p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="weighModalTitle" class="text-sm font-semibold">Weigh Opened Tube</h3>
-        <button id="closeWeighModalBtn" class="text-zinc-400 hover:text-white text-sm">✕</button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block text-zinc-400 mb-1">Current Tube on Scale (g)</label>
-          <input id="weighScaleInput" type="number" step="0.1" placeholder="e.g. 64.5"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" />
-        </div>
-        <div>
-          <label class="block text-zinc-400 mb-1">+ Extra Unopened Sealed Tubes on Shelf</label>
-          <input id="weighExtraTubesInput" type="number" min="0" step="1" value="0"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" />
-        </div>
-        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex items-center justify-between">
-          <span class="text-zinc-400">Calculated Dye Remaining:</span>
-          <span id="weighResultPreview" class="text-sm font-bold text-emerald-400">0g</span>
-        </div>
-        <button id="confirmWeighBtn" class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl py-2.5 text-xs">
-          Update Stock
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
+    <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-    // REPLACE WITH YOUR SUPABASE PROJECT CREDENTIALS
     const SUPABASE_URL = 'https://zaktvtmxdinsglkqxavi.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_PSVqFMJnjehiBaQo-bVW1g_EiU_7Opx';
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // =========================================================================
-    // FULL SHISEIDO SHADE CATALOG (ALL 3 LINES FROM YOUR INVOICES)
-    // =========================================================================
     const SHADES = [
       // 1. PRIMIENCE ENRICH (GREY COVERAGE)
-      { line: 'enrich', group: 'Enrich Cool Brown', code: '2945431', name: 'Primience CB 6', tone: 'Cool Brown · Lv 6 (Grey)', hex: '#4b433d', light: false },
-      { line: 'enrich', group: 'Enrich Cool Brown', code: '2945430', name: 'Primience CB 7', tone: 'Cool Brown · Lv 7 (Grey)', hex: '#635850', light: false },
-      { line: 'enrich', group: 'Enrich Cool Brown', code: '2945429', name: 'Primience CB 8', tone: 'Cool Brown · Lv 8 (Grey)', hex: '#7c6f65', light: false },
-      { line: 'enrich', group: 'Enrich Natural Brown', code: '2945422', name: 'Primience NB 6', tone: 'Natural Brown · Lv 6 (Grey)', hex: '#52453b', light: false },
-      { line: 'enrich', group: 'Enrich Natural Brown', code: '2945421', name: 'Primience NB 7', tone: 'Natural Brown · Lv 7 (Grey)', hex: '#6b5a4d', light: false },
-      { line: 'enrich', group: 'Enrich Natural Brown', code: '2945420', name: 'Primience NB 8', tone: 'Natural Brown · Lv 8 (Grey)', hex: '#867262', light: false },
-      { line: 'enrich', group: 'Enrich Warm Brown', code: '2945427', name: 'Primience WB 6', tone: 'Warm Brown · Lv 6 (Grey)', hex: '#5c4638', light: false },
-      { line: 'enrich', group: 'Enrich Warm Brown', code: '2945426', name: 'Primience WB 7', tone: 'Warm Brown · Lv 7 (Grey)', hex: '#775b49', light: false },
-      { line: 'enrich', group: 'Enrich Warm Brown', code: '2945425', name: 'Primience WB 8', tone: 'Warm Brown · Lv 8 (Grey)', hex: '#93735e', light: false },
+      { line: 'enrich', group: 'Enrich Cool Brown', code: '2945431', name: 'Primience CB 6', tone: 'Cool Brown · Lv 6 (Grey)', hex: '#4b433d' },
+      { line: 'enrich', group: 'Enrich Cool Brown', code: '2945430', name: 'Primience CB 7', tone: 'Cool Brown · Lv 7 (Grey)', hex: '#635850' },
+      { line: 'enrich', group: 'Enrich Cool Brown', code: '2945429', name: 'Primience CB 8', tone: 'Cool Brown · Lv 8 (Grey)', hex: '#7c6f65' },
+      { line: 'enrich', group: 'Enrich Natural Brown', code: '2945422', name: 'Primience NB 6', tone: 'Natural Brown · Lv 6 (Grey)', hex: '#52453b' },
+      { line: 'enrich', group: 'Enrich Natural Brown', code: '2945421', name: 'Primience NB 7', tone: 'Natural Brown · Lv 7 (Grey)', hex: '#6b5a4d' },
+      { line: 'enrich', group: 'Enrich Natural Brown', code: '2945420', name: 'Primience NB 8', tone: 'Natural Brown · Lv 8 (Grey)', hex: '#867262' },
+      { line: 'enrich', group: 'Enrich Warm Brown', code: '2945427', name: 'Primience WB 6', tone: 'Warm Brown · Lv 6 (Grey)', hex: '#5c4638' },
+      { line: 'enrich', group: 'Enrich Warm Brown', code: '2945426', name: 'Primience WB 7', tone: 'Warm Brown · Lv 7 (Grey)', hex: '#775b49' },
+      { line: 'enrich', group: 'Enrich Warm Brown', code: '2945425', name: 'Primience WB 8', tone: 'Warm Brown · Lv 8 (Grey)', hex: '#93735e' },
 
       // 2. PRIMIENCE (FASHION & CONTROL)
-      { line: 'fashion', group: 'Naturals / Beige', code: '2945367', name: 'Primience BE 7', tone: 'Beige · Lv 7', hex: '#7a6855', light: false },
-      { line: 'fashion', group: 'Naturals / Beige', code: '2945365', name: 'Primience BE 11', tone: 'Beige · Lv 11', hex: '#bfa98e', light: true },
-      { line: 'fashion', group: 'Naturals / Beige', code: '2945372', name: 'Primience WBe 7', tone: 'Warm Beige · Lv 7', hex: '#856b52', light: false },
-      { line: 'fashion', group: 'Naturals / Beige', code: '2945371', name: 'Primience WBe 9', tone: 'Warm Beige · Lv 9', hex: '#a6896b', light: false },
-      { line: 'fashion', group: 'Green / Matte', code: '2945377', name: 'Primience G 7', tone: 'Green · Lv 7', hex: '#5f6856', light: false },
-      { line: 'fashion', group: 'Green / Matte', code: '2945376', name: 'Primience G 9', tone: 'Green · Lv 9', hex: '#818c76', light: false },
-      { line: 'fashion', group: 'Green / Matte', code: '2945375', name: 'Primience G 11', tone: 'Green · Lv 11', hex: '#aab59e', light: true },
-      { line: 'fashion', group: 'Green / Matte', code: '2945393', name: 'Primience M 7', tone: 'Matte · Lv 7', hex: '#686958', light: false },
-      { line: 'fashion', group: 'Green / Matte', code: '2945392', name: 'Primience M 9', tone: 'Matte · Lv 9', hex: '#8b8c78', light: false },
-      { line: 'fashion', group: 'Green / Matte', code: '2945391', name: 'Primience M 11', tone: 'Matte · Lv 11', hex: '#b3b49f', light: true },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945410', name: 'Primience V 7', tone: 'Violet · Lv 7', hex: '#5d5066', light: false },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945409', name: 'Primience V 9', tone: 'Violet · Lv 9', hex: '#82728d', light: false },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945408', name: 'Primience V 11', tone: 'Violet · Lv 11', hex: '#ae9eba', light: true },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945400', name: 'Primience PA 11', tone: 'Platinum Ash · Lv 11', hex: '#b6b8be', light: true },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945405', name: 'Primience LA 7', tone: 'Lavender Ash · Lv 7', hex: '#595566', light: false },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945404', name: 'Primience LA 9', tone: 'Lavender Ash · Lv 9', hex: '#7e798e', light: false },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945403', name: 'Primience LA 11', tone: 'Lavender Ash · Lv 11', hex: '#aba6bc', light: true },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945398', name: 'Primience Aq 7', tone: 'Aqua · Lv 7', hex: '#4c5c66', light: false },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945397', name: 'Primience Aq 9', tone: 'Aqua · Lv 9', hex: '#718490', light: false },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945396', name: 'Primience Aq 11', tone: 'Aqua · Lv 11', hex: '#9fb2be', light: true },
-      { line: 'fashion', group: 'Pink', code: '2945419', name: 'Primience BaP 7', tone: 'Baby Pink · Lv 7', hex: '#7c5860', light: false },
-      { line: 'fashion', group: 'Pink', code: '2945418', name: 'Primience BaP 9', tone: 'Baby Pink · Lv 9', hex: '#a47b84', light: false },
-      { line: 'fashion', group: 'Pink', code: '2945417', name: 'Primience BaP 11', tone: 'Baby Pink · Lv 11', hex: '#cfa6af', light: true },
-      { line: 'fashion', group: 'Clear / Control', code: '2945448', name: 'Primience CL0', tone: 'Clear Diluter · Lv 0', hex: '#e4e4e7', light: true },
-      { line: 'fashion', group: 'Clear / Control', code: '2945444', name: 'Primience C/V', tone: 'Control Violet', hex: '#4e2f63', light: false },
-      { line: 'fashion', group: 'Clear / Control', code: '2945442', name: 'Primience C/BL', tone: 'Control Blue', hex: '#244870', light: false },
-      { line: 'fashion', group: 'Clear / Control', code: '2945440', name: 'Primience C/SM', tone: 'Control Smoke', hex: '#4a4e54', light: false },
-      { line: 'fashion', group: 'Clear / Control', code: '2945443', name: 'Primience C/GR', tone: 'Control Green', hex: '#2f5944', light: false },
+      { line: 'fashion', group: 'Naturals / Beige', code: '2945367', name: 'Primience BE 7', tone: 'Beige · Lv 7', hex: '#7a6855' },
+      { line: 'fashion', group: 'Naturals / Beige', code: '2945365', name: 'Primience BE 11', tone: 'Beige · Lv 11', hex: '#bfa98e' },
+      { line: 'fashion', group: 'Naturals / Beige', code: '2945372', name: 'Primience WBe 7', tone: 'Warm Beige · Lv 7', hex: '#856b52' },
+      { line: 'fashion', group: 'Naturals / Beige', code: '2945371', name: 'Primience WBe 9', tone: 'Warm Beige · Lv 9', hex: '#a6896b' },
+      { line: 'fashion', group: 'Green / Matte', code: '2945377', name: 'Primience G 7', tone: 'Green · Lv 7', hex: '#5f6856' },
+      { line: 'fashion', group: 'Green / Matte', code: '2945376', name: 'Primience G 9', tone: 'Green · Lv 9', hex: '#818c76' },
+      { line: 'fashion', group: 'Green / Matte', code: '2945375', name: 'Primience G 11', tone: 'Green · Lv 11', hex: '#aab59e' },
+      { line: 'fashion', group: 'Green / Matte', code: '2945393', name: 'Primience M 7', tone: 'Matte · Lv 7', hex: '#686958' },
+      { line: 'fashion', group: 'Green / Matte', code: '2945392', name: 'Primience M 9', tone: 'Matte · Lv 9', hex: '#8b8c78' },
+      { line: 'fashion', group: 'Green / Matte', code: '2945391', name: 'Primience M 11', tone: 'Matte · Lv 11', hex: '#b3b49f' },
+      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945410', name: 'Primience V 7', tone: 'Violet · Lv 7', hex: '#5d5066' },
+      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945409', name: 'Primience V 9', tone: 'Violet · Lv 9', hex: '#82728d' },
+      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945408', name: 'Primience V 11', tone: 'Violet · Lv 11', hex: '#ae9eba' },
+      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945400', name: 'Primience PA 11', tone: 'Platinum Ash · Lv 11', hex: '#b6b8be' },
+      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945405', name: 'Primience LA 7', tone: 'Lavender Ash · Lv 7', hex: '#595566' },
+      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945404', name: 'Primience LA 9', tone: 'Lavender Ash · Lv 9', hex: '#7e798e' },
+      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945403', name: 'Primience LA 11', tone: 'Lavender Ash · Lv 11', hex: '#aba6bc' },
+      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945398', name: 'Primience Aq 7', tone: 'Aqua · Lv 7', hex: '#4c5c66' },
+      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945397', name: 'Primience Aq 9', tone: 'Aqua · Lv 9', hex: '#718490' },
+      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945396', name: 'Primience Aq 11', tone: 'Aqua · Lv 11', hex: '#9fb2be' },
+      { line: 'fashion', group: 'Pink', code: '2945419', name: 'Primience BaP 7', tone: 'Baby Pink · Lv 7', hex: '#7c5860' },
+      { line: 'fashion', group: 'Pink', code: '2945418', name: 'Primience BaP 9', tone: 'Baby Pink · Lv 9', hex: '#a47b84' },
+      { line: 'fashion', group: 'Pink', code: '2945417', name: 'Primience BaP 11', tone: 'Baby Pink · Lv 11', hex: '#cfa6af' },
+      { line: 'fashion', group: 'Clear / Control', code: '2945448', name: 'Primience CL0', tone: 'Clear Diluter · Lv 0', hex: '#e4e4e7' },
+      { line: 'fashion', group: 'Clear / Control', code: '2945444', name: 'Primience C/V', tone: 'Control Violet', hex: '#4e2f63' },
+      { line: 'fashion', group: 'Clear / Control', code: '2945442', name: 'Primience C/BL', tone: 'Control Blue', hex: '#244870' },
+      { line: 'fashion', group: 'Clear / Control', code: '2945440', name: 'Primience C/SM', tone: 'Control Smoke', hex: '#4a4e54' },
+      { line: 'fashion', group: 'Clear / Control', code: '2945443', name: 'Primience C/GR', tone: 'Control Green', hex: '#2f5944' },
 
       // 3. ULTIST
-      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93547', name: 'PME UT IV/5', tone: 'Indigo Violet · Lv 5', hex: '#38394f', light: false },
-      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93546', name: 'PME UT IV/7', tone: 'Indigo Violet · Lv 7', hex: '#4b4c63', light: false },
-      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93520', name: 'PME UT IV/9', tone: 'Indigo Violet · Lv 9', hex: '#70718b', light: false },
-      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93545', name: 'PME UT IV/11', tone: 'Indigo Violet · Lv 11', hex: '#9d9eb8', light: true },
-      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93544', name: 'PME UT IV/13', tone: 'Indigo Violet · Lv 13', hex: '#c4c5dc', light: true },
-      { line: 'ultist', group: 'ULTIST Sheer Pearl (SP)', code: '3008127', name: 'PME UT SP/7', tone: 'Sheer Pearl · Lv 7', hex: '#636066', light: false },
-      { line: 'ultist', group: 'ULTIST Sheer Pearl (SP)', code: '3008163', name: 'PME UT SP/9', tone: 'Sheer Pearl · Lv 9', hex: '#8a868e', light: false },
-      { line: 'ultist', group: 'ULTIST Sheer Pearl (SP)', code: '3008130', name: 'PME UT SP/11', tone: 'Sheer Pearl · Lv 11', hex: '#b6b2ba', light: true },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008164', name: 'PME UT TG/3', tone: 'Taupe Greige · Lv 3', hex: '#38332f', light: false },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008124', name: 'PME UT TG/5', tone: 'Taupe Greige · Lv 5', hex: '#4d4641', light: false },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008098', name: 'PME UT TG/7', tone: 'Taupe Greige · Lv 7', hex: '#645c56', light: false },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008160', name: 'PME UT TG/9', tone: 'Taupe Greige · Lv 9', hex: '#8a817a', light: false },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008166', name: 'PME UT TG/11', tone: 'Taupe Greige · Lv 11', hex: '#b5aca4', light: true },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008152', name: 'PME UT TG/13', tone: 'Taupe Greige · Lv 13', hex: '#d4ccc4', light: true },
-      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93527', name: 'PME UT CG/7', tone: 'Charcoal Gray · Lv 7', hex: '#4d5054', light: false },
-      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '3008149', name: 'PME UT CG/9', tone: 'Charcoal Gray · Lv 9', hex: '#73777c', light: false },
-      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93526', name: 'PME UT CG/11', tone: 'Charcoal Gray · Lv 11', hex: '#9fa4aa', light: true },
-      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93525', name: 'PME UT CG/13', tone: 'Charcoal Gray · Lv 13', hex: '#c5c9ce', light: true },
-      { line: 'ultist', group: 'ULTIST Indigo Blue (IB)', code: '3008094', name: 'PME UT IB/7', tone: 'Indigo Blue · Lv 7', hex: '#435263', light: false },
-      { line: 'ultist', group: 'ULTIST Indigo Blue (IB)', code: '3008158', name: 'PME UT IB/9', tone: 'Indigo Blue · Lv 9', hex: '#68798c', light: false },
-      { line: 'ultist', group: 'ULTIST Indigo Blue (IB)', code: '3008143', name: 'PME UT IB/11', tone: 'Indigo Blue · Lv 11', hex: '#95a6ba', light: true },
-      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93540', name: 'PME UT BG/5', tone: 'Beige Greige · Lv 5', hex: '#544c43', light: false },
-      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93519', name: 'PME UT BG/9', tone: 'Beige Greige · Lv 9', hex: '#8f8375', light: false },
-      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93535', name: 'PME UT BG/11', tone: 'Beige Greige · Lv 11', hex: '#baae9f', light: true },
-      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93534', name: 'PME UT BG/13', tone: 'Beige Greige · Lv 13', hex: '#dad0c3', light: true },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '93507', name: 'PME UT CB/3', tone: 'Cacao Brown · Lv 3', hex: '#342d28', light: false },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '3008141', name: 'PME UT CB/5', tone: 'Cacao Brown · Lv 5', hex: '#463d37', light: false },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '3008099', name: 'PME UT CB/7', tone: 'Cacao Brown · Lv 7', hex: '#5a5049', light: false },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '3008109', name: 'PME UT CB/9', tone: 'Cool Brown · Lv 9', hex: '#7f736b', light: false },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '93502', name: 'PME UT CB/11', tone: 'Cool Brown · Lv 11', hex: '#ab9e95', light: true },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '93501', name: 'PME UT CB/13', tone: 'Cool Brown · Lv 13', hex: '#cfc4bc', light: true },
-      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '93554', name: 'PME UT MP/7', tone: 'Mauve Pink · Lv 7', hex: '#6e525d', light: false },
-      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '3008123', name: 'PME UT MP/9', tone: 'Mauve Pink · Lv 9', hex: '#937380', light: false },
-      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '93553', name: 'PME UT MP/11', tone: 'Mauve Pink · Lv 11', hex: '#be9eab', light: true },
-      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '93550', name: 'PME UT MP/13', tone: 'Mauve Pink · Lv 13', hex: '#dec2cd', light: true },
-      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008169', name: 'PME UT EBe/5', tone: 'Earth Beige · Lv 5', hex: '#52463b', light: false },
-      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008128', name: 'PME UT EBe/7', tone: 'Earth Beige · Lv 7', hex: '#6c5e50', light: false },
-      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008100', name: 'PME UT EBe/9', tone: 'Earth Beige · Lv 9', hex: '#928272', light: false },
-      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008165', name: 'PME UT EBe/11', tone: 'Earth Beige · Lv 11', hex: '#bdad9c', light: true },
-      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008156', name: 'PME UT EBe/13', tone: 'Earth Beige · Lv 13', hex: '#dcd0c2', light: true },
-      { line: 'ultist', group: 'ULTIST Pure / Clear', code: '93495', name: 'PME UT CL/0', tone: 'ULTIST Clear · Lv 0', hex: '#e4e4e7', light: true },
-      { line: 'ultist', group: 'ULTIST Pure / Clear', code: '93625', name: 'PME UT NAVY', tone: 'ULTIST Pure Navy', hex: '#1e3252', light: false },
-      { line: 'ultist', group: 'ULTIST Pure / Clear', code: '93626', name: 'PME UT CYAN', tone: 'ULTIST Pure Cyan', hex: '#1e6478', light: false }
+      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93547', name: 'PME UT IV/5', tone: 'Indigo Violet · Lv 5', hex: '#38394f' },
+      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93546', name: 'PME UT IV/7', tone: 'Indigo Violet · Lv 7', hex: '#4b4c63' },
+      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93520', name: 'PME UT IV/9', tone: 'Indigo Violet · Lv 9', hex: '#70718b' },
+      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93545', name: 'PME UT IV/11', tone: 'Indigo Violet · Lv 11', hex: '#9d9eb8' },
+      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93544', name: 'PME UT IV/13', tone: 'Indigo Violet · Lv 13', hex: '#c4c5dc' },
+      { line: 'ultist', group: 'ULTIST Sheer Pearl (SP)', code: '3008127', name: 'PME UT SP/7', tone: 'Sheer Pearl · Lv 7', hex: '#636066' },
+      { line: 'ultist', group: 'ULTIST Sheer Pearl (SP)', code: '3008163', name: 'PME UT SP/9', tone: 'Sheer Pearl · Lv 9', hex: '#8a868e' },
+      { line: 'ultist', group: 'ULTIST Sheer Pearl (SP)', code: '3008130', name: 'PME UT SP/11', tone: 'Sheer Pearl · Lv 11', hex: '#b6b2ba' },
+      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008164', name: 'PME UT TG/3', tone: 'Taupe Greige · Lv 3', hex: '#38332f' },
+      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008124', name: 'PME UT TG/5', tone: 'Taupe Greige · Lv 5', hex: '#4d4641' },
+      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008098', name: 'PME UT TG/7', tone: 'Taupe Greige · Lv 7', hex: '#645c56' },
+      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008160', name: 'PME UT TG/9', tone: 'Taupe Greige · Lv 9', hex: '#8a817a' },
+      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008166', name: 'PME UT TG/11', tone: 'Taupe Greige · Lv 11', hex: '#b5aca4' },
+      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008152', name: 'PME UT TG/13', tone: 'Taupe Greige · Lv 13', hex: '#d4ccc4' },
+      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93527', name: 'PME UT CG/7', tone: 'Charcoal Gray · Lv 7', hex: '#4d5054' },
+      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '3008149', name: 'PME UT CG/9', tone: 'Charcoal Gray · Lv 9', hex: '#73777c' },
+      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93526', name: 'PME UT CG/11', tone: 'Charcoal Gray · Lv 11', hex: '#9fa4aa' },
+      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93525', name: 'PME UT CG/13', tone: 'Charcoal Gray · Lv 13', hex: '#c5c9ce' },
+      { line: 'ultist', group: 'ULTIST Indigo Blue (IB)', code: '3008094', name: 'PME UT IB/7', tone: 'Indigo Blue · Lv 7', hex: '#435263' },
+      { line: 'ultist', group: 'ULTIST Indigo Blue (IB)', code: '3008158', name: 'PME UT IB/9', tone: 'Indigo Blue · Lv 9', hex: '#68798c' },
+      { line: 'ultist', group: 'ULTIST Indigo Blue (IB)', code: '3008143', name: 'PME UT IB/11', tone: 'Indigo Blue · Lv 11', hex: '#95a6ba' },
+      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93540', name: 'PME UT BG/5', tone: 'Beige Greige · Lv 5', hex: '#544c43' },
+      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93519', name: 'PME UT BG/9', tone: 'Beige Greige · Lv 9', hex: '#8f8375' },
+      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93535', name: 'PME UT BG/11', tone: 'Beige Greige · Lv 11', hex: '#baae9f' },
+      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93534', name: 'PME UT BG/13', tone: 'Beige Greige · Lv 13', hex: '#dad0c3' },
+      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '93507', name: 'PME UT CB/3', tone: 'Cacao Brown · Lv 3', hex: '#342d28' },
+      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '3008141', name: 'PME UT CB/5', tone: 'Cacao Brown · Lv 5', hex: '#463d37' },
+      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '3008099', name: 'PME UT CB/7', tone: 'Cacao Brown · Lv 7', hex: '#5a5049' },
+      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '3008109', name: 'PME UT CB/9', tone: 'Cool Brown · Lv 9', hex: '#7f736b' },
+      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '93502', name: 'PME UT CB/11', tone: 'Cool Brown · Lv 11', hex: '#ab9e95' },
+      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '93501', name: 'PME UT CB/13', tone: 'Cool Brown · Lv 13', hex: '#cfc4bc' },
+      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '93554', name: 'PME UT MP/7', tone: 'Mauve Pink · Lv 7', hex: '#6e525d' },
+      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '3008123', name: 'PME UT MP/9', tone: 'Mauve Pink · Lv 9', hex: '#937380' },
+      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '93553', name: 'PME UT MP/11', tone: 'Mauve Pink · Lv 11', hex: '#be9eab' },
+      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '93550', name: 'PME UT MP/13', tone: 'Mauve Pink · Lv 13', hex: '#dec2cd' },
+      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008169', name: 'PME UT EBe/5', tone: 'Earth Beige · Lv 5', hex: '#52463b' },
+      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008128', name: 'PME UT EBe/7', tone: 'Earth Beige · Lv 7', hex: '#6c5e50' },
+      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008100', name: 'PME UT EBe/9', tone: 'Earth Beige · Lv 9', hex: '#928272' },
+      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008165', name: 'PME UT EBe/11', tone: 'Earth Beige · Lv 11', hex: '#bdad9c' },
+      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008156', name: 'PME UT EBe/13', tone: 'Earth Beige · Lv 13', hex: '#dcd0c2' },
+      { line: 'ultist', group: 'ULTIST Pure / Clear', code: '93495', name: 'PME UT CL/0', tone: 'ULTIST Clear · Lv 0', hex: '#e4e4e7' },
+      { line: 'ultist', group: 'ULTIST Pure / Clear', code: '93625', name: 'PME UT NAVY', tone: 'ULTIST Pure Navy', hex: '#1e3252' },
+      { line: 'ultist', group: 'ULTIST Pure / Clear', code: '93626', name: 'PME UT CYAN', tone: 'ULTIST Pure Cyan', hex: '#1e6478' }
     ];
 
-    // State
     let currentUser = null;
     let clients = [];
     let selectedClientId = null;
@@ -510,21 +534,24 @@
     let stockRows = [];
     let activeStockLine = 'all';
     let lowStockOnly = false;
-    let weighingRow = null;
+    let bulkQueue = [];
 
-    // Barcode Scanner State (warm pause/resume for iPadOS Safari)
-    let qrScanner = null;
-    let scannerRunning = false;
-    let lastUnknownBarcode = null;
+    // Scanners
+    let stockQrScanner = null;
+    let stockScannerActive = false;
+    let lastScanTime = 0;
+    let pendingStockBarcode = null;
+    let visitQrScanner = null;
+    let visitScannerActive = false;
     const barcodeMap = JSON.parse(localStorage.getItem('colorbook_barcode_map') || '{}');
 
     // =========================================================================
-    // AUTH & INITIALIZATION
+    // AUTH
     // =========================================================================
     async function initAuth() {
       const { data: { session } } = await supabase.auth.getSession();
       handleSession(session);
-      supabase.auth.onAuthStateChange((_event, session) => handleSession(session));
+      supabase.auth.onAuthStateChange((_e, s) => handleSession(s));
     }
 
     async function handleSession(session) {
@@ -532,8 +559,7 @@
       document.getElementById('authView').classList.toggle('hidden', !!currentUser);
       document.getElementById('appView').classList.toggle('hidden', !currentUser);
       if (currentUser) {
-        await loadClients();
-        await loadStock();
+        await Promise.all([loadClients(), loadStock()]);
       }
     }
 
@@ -554,215 +580,438 @@
     document.getElementById('logoutBtn').addEventListener('click', () => supabase.auth.signOut());
 
     // =========================================================================
-    // 2-PAGE NAVIGATION (COLOUR LOG <-> STOCK TRACKING)
+    // 2-PAGE NAVIGATION
     // =========================================================================
-    const navColourLogBtn = document.getElementById('navColourLogBtn');
-    const navStockBtn = document.getElementById('navStockBtn');
-    const pageColourLog = document.getElementById('pageColourLog');
-    const pageStockTracking = document.getElementById('pageStockTracking');
-
     function switchPage(page) {
       const isLog = page === 'log';
-      pageColourLog.classList.toggle('hidden', !isLog);
-      pageStockTracking.classList.toggle('hidden', isLog);
+      document.getElementById('pageColourLog').classList.toggle('hidden', !isLog);
+      document.getElementById('pageStockTracking').classList.toggle('hidden', isLog);
 
-      navColourLogBtn.className = isLog
-        ? 'px-4 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 transition'
-        : 'px-4 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition';
+      document.getElementById('navColourLogBtn').className = isLog
+        ? 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 transition'
+        : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition';
 
-      navStockBtn.className = !isLog
-        ? 'px-4 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 transition flex items-center gap-1.5'
-        : 'px-4 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition flex items-center gap-1.5';
+      document.getElementById('navStockBtn').className = !isLog
+        ? 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 transition flex items-center gap-1.5'
+        : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition flex items-center gap-1.5';
 
       if (!isLog) loadStock();
     }
 
-    navColourLogBtn.addEventListener('click', () => switchPage('log'));
-    navStockBtn.addEventListener('click', () => switchPage('stock'));
+    document.getElementById('navColourLogBtn').addEventListener('click', () => switchPage('log'));
+    document.getElementById('navStockBtn').addEventListener('click', () => switchPage('stock'));
 
     // =========================================================================
-    // 3 SHADE DROPDOWNS & MULTI-SHADE COLOUR MIXER
+    // POPULATE SHADE SELECTS
     // =========================================================================
-    const fashionSelectEl = document.getElementById('primienceFashionSelect');
-    const enrichSelectEl  = document.getElementById('primienceEnrichSelect');
-    const ultistSelectEl  = document.getElementById('ultistSelect');
-    const linkSelectEl    = document.getElementById('linkShadeSelect');
-
-    function populateShadeSelect(targetSelect, placeholder, lineFilter = null) {
-      targetSelect.innerHTML = `<option value="">${placeholder}</option>`;
-      const filtered = lineFilter ? SHADES.filter(s => s.line === lineFilter) : SHADES;
-      const groups = [...new Set(filtered.map(s => s.group))];
-
-      groups.forEach(gName => {
+    function populateShadeSelect(el, placeholder, lineFilter = null) {
+      el.innerHTML = `<option value="">${placeholder}</option>`;
+      const list = lineFilter ? SHADES.filter(s => s.line === lineFilter) : SHADES;
+      [...new Set(list.map(s => s.group))].forEach(g => {
         const og = document.createElement('optgroup');
-        og.label = gName;
-        SHADES.forEach((shade, i) => {
-          if ((!lineFilter || shade.line === lineFilter) && shade.group === gName) {
+        og.label = g;
+        SHADES.forEach((s, idx) => {
+          if ((!lineFilter || s.line === lineFilter) && s.group === g) {
             const opt = document.createElement('option');
-            opt.value = i;
-            opt.textContent = `${shade.name} (${shade.tone.split('·')[0].trim()})`;
+            opt.value = idx;
+            opt.textContent = `${s.name} (${s.tone.split('·')[0].trim()})`;
             og.appendChild(opt);
           }
         });
-        targetSelect.appendChild(og);
+        el.appendChild(og);
       });
     }
 
-    populateShadeSelect(fashionSelectEl, '+ Primience (Fashion)...', 'fashion');
-    populateShadeSelect(enrichSelectEl,  '+ Primience Enrich...', 'enrich');
-    populateShadeSelect(ultistSelectEl,  '+ ULTIST...', 'ultist');
-    populateShadeSelect(linkSelectEl,    'Select shade to link...');
+    const fashionSel = document.getElementById('primienceFashionSelect');
+    const enrichSel  = document.getElementById('primienceEnrichSelect');
+    const ultistSel  = document.getElementById('ultistSelect');
+    populateShadeSelect(fashionSel, '+ Primience...', 'fashion');
+    populateShadeSelect(enrichSel,  '+ Enrich (Grey)...', 'enrich');
+    populateShadeSelect(ultistSel,  '+ ULTIST...', 'ultist');
+    populateShadeSelect(document.getElementById('stockLinkShadeSelect'), 'Choose shade...');
+    populateShadeSelect(document.getElementById('bulkShadeSelect'), 'Select shade to add...');
+    populateShadeSelect(document.getElementById('adjustShadeSelect'), 'Select shade...');
 
-    [fashionSelectEl, enrichSelectEl, ultistSelectEl].forEach(sel => {
+    [fashionSel, enrichSel, ultistSel].forEach(sel => {
       sel.addEventListener('change', () => {
         if (sel.value === '') return;
         const idx = Number(sel.value);
-        fashionSelectEl.value = '';
-        enrichSelectEl.value = '';
-        ultistSelectEl.value = '';
+        fashionSel.value = enrichSel.value = ultistSel.value = '';
         addShadeToMixer(SHADES[idx], 30, '6%');
       });
     });
 
-    function addShadeToMixer(shade, grams = 30, dev = '6%') {
-      const existing = mixerItems.find(m => m.shade.code === shade.code && m.dev === dev);
-      if (existing) {
-        existing.grams += grams;
-      } else {
-        mixerItems.push({ shade, grams, dev });
+    // =========================================================================
+    // STOCK TRACKING (TRACK-FIRST LIST + SCAN / BULK / WEIGH DRAWER)
+    // =========================================================================
+    async function loadStock() {
+      let { data, error } = await supabase.from('dye_stock').select('*').order('line').order('shade_name');
+      if (error) {
+        console.error('Stock load error:', error);
+        return;
       }
-      renderMixer();
+      if (!data || data.length === 0) {
+        await seedStockDirect();
+        const res = await supabase.from('dye_stock').select('*').order('line').order('shade_name');
+        data = res.data || [];
+      }
+      stockRows = data;
+      renderStock();
     }
 
-    function renderMixer() {
-      const list = document.getElementById('mixerBowlList');
-      const ratio = Number(document.getElementById('ratioSlider').value);
-      document.getElementById('ratioDisplayLabel').textContent = `1 : ${ratio}`;
+    async function seedStockDirect() {
+      const invoiceQty = {
+        '2945431':8,'2945430':8,'2945429':4,'2945422':1,'2945421':1,'2945420':1,'2945427':1,'2945426':1,'2945425':1,
+        '2945367':2,'2945365':2,'2945372':2,'2945371':2,'2945377':2,'2945376':2,'2945375':2,'2945393':2,'2945392':2,'2945391':2,
+        '2945410':2,'2945409':2,'2945408':2,'2945400':2,'2945405':2,'2945404':2,'2945403':2,'2945398':4,'2945397':3,'2945396':2,
+        '2945419':2,'2945418':2,'2945417':2,'2945448':3,'2945444':2,'2945442':2,'2945440':2,'2945443':2,
+        '93547':1,'93546':4,'93520':3,'93545':2,'93544':2,'3008127':3,'3008163':2,'3008130':3,
+        '3008164':2,'3008124':2,'3008098':4,'3008160':5,'3008166':4,'3008152':2,
+        '93527':3,'3008149':4,'93526':2,'93525':2,'3008094':4,'3008158':3,'3008143':2,
+        '93540':1,'93519':2,'93535':2,'93534':2,'93507':2,'3008141':2,'3008099':5,'3008109':4,'93502':2,'93501':2,
+        '93554':5,'3008123':6,'93553':2,'93550':2,'3008169':2,'3008128':4,'3008100':5,'3008165':4,'3008156':2,
+        '93495':11,'93625':2,'93626':2
+      };
+      const payload = SHADES.map(s => {
+        const qty = invoiceQty[s.code] || 0;
+        return {
+          user_id: currentUser.id,
+          item_code: s.code,
+          line: s.line,
+          shade_group: s.group,
+          shade_name: s.name,
+          tone: s.tone,
+          hex: s.hex,
+          tubes_ordered: qty,
+          remaining_grams: qty * 80
+        };
+      });
+      await supabase.from('dye_stock').upsert(payload, { onConflict: 'user_id,item_code', ignoreDuplicates: true });
+    }
 
-      if (!mixerItems.length) {
-        list.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Pick a shade from any of the 3 dropdowns above or scan a tube.</p>`;
-      } else {
-        list.innerHTML = mixerItems.map((item, idx) => `
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-xl p-2.5">
-            <div class="flex items-center gap-2 min-w-[140px]">
-              <span class="w-4 h-4 rounded-full border border-white/20 shrink-0" style="background:${item.shade.hex}"></span>
-              <div>
-                <div class="text-xs font-semibold leading-tight">${item.shade.name}</div>
-                <div class="text-[10px] text-zinc-400">${item.shade.tone}</div>
+    function renderStock() {
+      const q = document.getElementById('stockSearchInput').value.toLowerCase();
+      const totalGrams = stockRows.reduce((s, r) => s + Number(r.remaining_grams), 0);
+      const lowRows = stockRows.filter(r => Number(r.remaining_grams) < 80);
+
+      document.getElementById('statTotalGrams').textContent = `${Math.round(totalGrams)}g`;
+      document.getElementById('statTotalTubes').textContent = (totalGrams / 80).toFixed(1);
+      document.getElementById('statLowStockCount').textContent = lowRows.length;
+      document.getElementById('countAll').textContent = stockRows.length;
+
+      const badge = document.getElementById('lowStockNavBadge');
+      badge.textContent = lowRows.length;
+      badge.classList.toggle('hidden', lowRows.length === 0);
+
+      const filtered = stockRows.filter(r => {
+        if (activeStockLine !== 'all' && r.line !== activeStockLine) return false;
+        if (lowStockOnly && Number(r.remaining_grams) >= 80) return false;
+        if (q && !r.shade_name.toLowerCase().includes(q) && !r.tone.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const container = document.getElementById('stockListContainer');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-center text-xs text-zinc-500 py-10">No shades match this filter. Tap <strong class="text-zinc-300">+ Add / Adjust Stock</strong> above to load or scan stock.</div>`;
+        return;
+      }
+
+      const lineTag = { fashion: 'Primience', enrich: 'Enrich', ultist: 'ULTIST' };
+      container.innerHTML = filtered.map(r => {
+        const g = Number(r.remaining_grams);
+        const tubes = (g / 80).toFixed(1);
+        const isLow = g < 80;
+        return `
+          <div class="bg-zinc-900 border ${isLow ? 'border-amber-500/30' : 'border-zinc-800/90'} rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-4 h-4 rounded-full border border-white/20 shrink-0" style="background:${r.hex}"></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-semibold text-zinc-100 truncate">${escapeHtml(r.shade_name)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${lineTag[r.line] || r.line}</span>
+                </div>
+                <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(r.tone)}</div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <input type="number" min="1" max="500" value="${item.grams}" data-mix-grams="${idx}"
-                class="w-16 bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-right text-white" />
-              <span class="text-[11px] text-zinc-400">g</span>
-              <select data-mix-dev="${idx}" class="bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white">
-                <option value="3%" ${item.dev === '3%' ? 'selected' : ''}>3% Dev</option>
-                <option value="6%" ${item.dev === '6%' ? 'selected' : ''}>6% Dev</option>
-                <option value="9%" ${item.dev === '9%' ? 'selected' : ''}>9% Dev</option>
-              </select>
-              <button type="button" data-mix-del="${idx}" class="text-zinc-500 hover:text-rose-400 px-1.5 text-xs">✕</button>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-xs font-bold ${isLow ? 'text-amber-400' : 'text-emerald-400'}">${g}g</div>
+                <div class="text-[10px] text-zinc-500">${tubes} tubes</div>
+              </div>
+              <button data-quick-add="${r.id}" class="w-7 h-7 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200">+1</button>
+              <button data-quick-weigh="${r.item_code}" class="px-2.5 h-7 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-medium text-zinc-300">Edit</button>
             </div>
           </div>
-        `).join('');
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.stock-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeStockLine = btn.dataset.stockLine;
+        document.querySelectorAll('.stock-filter-btn').forEach(b => {
+          b.className = b === btn
+            ? 'stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 shrink-0'
+            : 'stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0';
+        });
+        renderStock();
+      });
+    });
+
+    document.getElementById('toggleLowStockOnlyBtn').addEventListener('click', (e) => {
+      lowStockOnly = !lowStockOnly;
+      e.target.classList.toggle('bg-amber-500/20', lowStockOnly);
+      e.target.classList.toggle('border-amber-500/40', lowStockOnly);
+      renderStock();
+    });
+
+    document.getElementById('stockSearchInput').addEventListener('input', renderStock);
+
+    document.getElementById('stockListContainer').addEventListener('click', async (e) => {
+      const addBtn = e.target.closest('[data-quick-add]');
+      if (addBtn) {
+        const row = stockRows.find(r => r.id === addBtn.dataset.quickAdd);
+        if (!row) return;
+        const next = Number(row.remaining_grams) + 80;
+        await supabase.from('dye_stock').update({ remaining_grams: next, updated_at: new Date().toISOString() }).eq('id', row.id);
+        row.remaining_grams = next;
+        renderStock();
+        return;
       }
 
-      const totalDye = mixerItems.reduce((sum, m) => sum + (Number(m.grams) || 0), 0);
-      const totalDev = Math.round(totalDye * ratio * 10) / 10;
-      document.getElementById('totalDyeGrams').textContent = `${totalDye}g`;
-      document.getElementById('totalDevGrams').textContent = `${totalDev}g`;
-      document.getElementById('totalBowlGrams').textContent = `${totalDye + totalDev}g`;
+      const editBtn = e.target.closest('[data-quick-weigh]');
+      if (editBtn) {
+        const idx = SHADES.findIndex(s => s.code === editBtn.dataset.quickWeigh);
+        openStockManager('weigh');
+        if (idx >= 0) {
+          document.getElementById('adjustShadeSelect').value = idx;
+          syncAdjustShadeFields();
+        }
+      }
+    });
 
-      if (mixerItems.length) {
-        const lines = mixerItems.map(m => `${m.shade.name} ${m.grams}g (${m.dev} Dev)`);
-        document.getElementById('visitFormulaInput').value =
-          `${lines.join(' + ')} — Ratio 1:${ratio} (${totalDye}g dye : ${totalDev}g dev)`;
+    // =========================================================================
+    // STOCK MANAGER MODAL (SCAN / BULK ADD / WEIGH & ADJUST)
+    // =========================================================================
+    function openStockManager(tab = 'scan') {
+      document.getElementById('stockManagerModal').classList.add('open');
+      switchStockManagerTab(tab);
+    }
+
+    function closeStockManager() {
+      pauseStockScanner();
+      document.getElementById('stockManagerModal').classList.remove('open');
+    }
+
+    function switchStockManagerTab(tab) {
+      ['scan', 'bulk', 'weigh'].forEach(t => {
+        document.getElementById(`smTab${t[0].toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.sm-tab-btn').forEach(b => {
+        const active = b.dataset.smTab === tab;
+        b.className = active
+          ? 'sm-tab-btn py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950'
+          : 'sm-tab-btn py-1.5 rounded-xl text-xs font-semibold text-zinc-400';
+      });
+      if (tab === 'scan') {
+        startStockScanner();
+      } else {
+        pauseStockScanner();
       }
     }
 
-    document.getElementById('mixerBowlList').addEventListener('input', (e) => {
-      if (e.target.dataset.mixGrams !== undefined) {
-        mixerItems[Number(e.target.dataset.mixGrams)].grams = Number(e.target.value) || 0;
-        renderMixer();
-      }
-    });
+    document.getElementById('openStockManagerBtn').addEventListener('click', () => openStockManager('scan'));
+    document.getElementById('closeStockManagerBtn').addEventListener('click', closeStockManager);
+    document.querySelectorAll('.sm-tab-btn').forEach(b => b.addEventListener('click', () => switchStockManagerTab(b.dataset.smTab)));
 
-    document.getElementById('mixerBowlList').addEventListener('change', (e) => {
-      if (e.target.dataset.mixDev !== undefined) {
-        mixerItems[Number(e.target.dataset.mixDev)].dev = e.target.value;
-        renderMixer();
-      }
-    });
-
-    document.getElementById('mixerBowlList').addEventListener('click', (e) => {
-      if (e.target.dataset.mixDel !== undefined) {
-        mixerItems.splice(Number(e.target.dataset.mixDel), 1);
-        renderMixer();
-      }
-    });
-
-    document.getElementById('ratioSlider').addEventListener('input', renderMixer);
-
-    // =========================================================================
-    // BARCODE SCANNER (pauseScanner() FOR iPadOS SAFARI STABILITY)
-    // =========================================================================
-    async function startScanner() {
-      document.getElementById('scannerContainer').classList.remove('hidden');
-      document.getElementById('unknownBarcodePanel').classList.add('hidden');
-      if (!qrScanner) {
-        qrScanner = new Html5Qrcode('reader');
-      }
-      if (scannerRunning) {
-        try { await qrScanner.resume(); } catch (_) {}
+    // Continuous Scan-to-Add (+80g per scan with 1.4s cooldown)
+    async function startStockScanner() {
+      if (!stockQrScanner) stockQrScanner = new Html5Qrcode('stockReader');
+      if (stockScannerActive) {
+        try { await stockQrScanner.resume(); } catch (_) {}
         return;
       }
       try {
-        await qrScanner.start(
+        await stockQrScanner.start(
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 240, height: 110 } },
-          (decodedText) => {
-            const code = decodedText.trim();
+          async (decoded) => {
+            const now = Date.now();
+            if (now - lastScanTime < 1400) return;
+            lastScanTime = now;
+
+            const code = decoded.trim();
             const mappedIdx = barcodeMap[code];
-            const directShade = SHADES.find(s => s.code === code);
-            if (directShade) {
-              addShadeToMixer(directShade, 30, '6%');
-              pauseScanner();
-            } else if (mappedIdx !== undefined && SHADES[mappedIdx]) {
-              addShadeToMixer(SHADES[mappedIdx], 30, '6%');
-              pauseScanner();
+            const shade = SHADES.find(s => s.code === code) || (mappedIdx !== undefined ? SHADES[mappedIdx] : null);
+
+            if (shade) {
+              document.getElementById('stockUnknownBarcodeBox').classList.add('hidden');
+              await incrementShadeStock(shade, 80);
             } else {
-              lastUnknownBarcode = code;
-              document.getElementById('scannedCodeLabel').textContent = code;
-              document.getElementById('unknownBarcodePanel').classList.remove('hidden');
+              pendingStockBarcode = code;
+              document.getElementById('stockScannedCodeText').textContent = code;
+              document.getElementById('stockUnknownBarcodeBox').classList.remove('hidden');
             }
           }
         );
-        scannerRunning = true;
+        stockScannerActive = true;
       } catch (err) {
-        alert('Camera access failed: ' + err.message);
+        const toast = document.getElementById('stockScanToast');
+        toast.textContent = 'Camera unavailable: ' + err.message;
+        toast.classList.remove('hidden');
       }
     }
 
-    function pauseScanner() {
-      document.getElementById('scannerContainer').classList.add('hidden');
-      if (qrScanner && scannerRunning) {
-        try { qrScanner.pause(true); } catch (_) {}
+    function pauseStockScanner() {
+      if (stockQrScanner && stockScannerActive) {
+        try { stockQrScanner.pause(true); } catch (_) {}
       }
     }
 
-    document.getElementById('openScannerBtn').addEventListener('click', startScanner);
-    document.getElementById('closeScannerBtn').addEventListener('click', pauseScanner);
-    document.getElementById('saveBarcodeLinkBtn').addEventListener('click', () => {
-      const idx = Number(linkSelectEl.value);
-      if (lastUnknownBarcode && !Number.isNaN(idx)) {
-        barcodeMap[lastUnknownBarcode] = idx;
-        localStorage.setItem('colorbook_barcode_map', JSON.stringify(barcodeMap));
-        addShadeToMixer(SHADES[idx], 30, '6%');
-        pauseScanner();
+    async function incrementShadeStock(shade, addGrams) {
+      let row = stockRows.find(r => r.item_code === shade.code);
+      if (!row) {
+        const { data } = await supabase.from('dye_stock').insert({
+          user_id: currentUser.id,
+          item_code: shade.code,
+          line: shade.line,
+          shade_group: shade.group,
+          shade_name: shade.name,
+          tone: shade.tone,
+          hex: shade.hex,
+          tubes_ordered: 1,
+          remaining_grams: addGrams
+        }).select().single();
+        if (data) stockRows.push(data);
+      } else {
+        const next = Number(row.remaining_grams) + addGrams;
+        await supabase.from('dye_stock').update({ remaining_grams: next, updated_at: new Date().toISOString() }).eq('id', row.id);
+        row.remaining_grams = next;
+      }
+      renderStock();
+      const toast = document.getElementById('stockScanToast');
+      toast.textContent = `Added +${addGrams}g to ${shade.name}`;
+      toast.classList.remove('hidden');
+    }
+
+    document.getElementById('stockSaveBarcodeBtn').addEventListener('click', async () => {
+      const idx = Number(document.getElementById('stockLinkShadeSelect').value);
+      if (!pendingStockBarcode || Number.isNaN(idx)) return;
+      barcodeMap[pendingStockBarcode] = idx;
+      localStorage.setItem('colorbook_barcode_map', JSON.stringify(barcodeMap));
+      document.getElementById('stockUnknownBarcodeBox').classList.add('hidden');
+      await incrementShadeStock(SHADES[idx], 80);
+    });
+
+    // Bulk Add Tab
+    document.getElementById('seedInvoiceStockBtn').addEventListener('click', async () => {
+      await seedStockDirect();
+      await loadStock();
+      alert('Invoice stock synced!');
+    });
+
+    document.getElementById('addToBulkQueueBtn').addEventListener('click', () => {
+      const idx = Number(document.getElementById('bulkShadeSelect').value);
+      const qty = Math.max(1, Number(document.getElementById('bulkTubesQtyInput').value) || 1);
+      if (Number.isNaN(idx)) return;
+      const shade = SHADES[idx];
+      const existing = bulkQueue.find(b => b.shade.code === shade.code);
+      if (existing) existing.qty += qty;
+      else bulkQueue.push({ shade, qty });
+      renderBulkQueue();
+    });
+
+    function renderBulkQueue() {
+      const list = document.getElementById('bulkQueueList');
+      const commitBtn = document.getElementById('commitBulkQueueBtn');
+      commitBtn.classList.toggle('hidden', bulkQueue.length === 0);
+      list.innerHTML = bulkQueue.map((b, i) => `
+        <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs">
+          <span>${b.shade.name} <strong class="text-emerald-400">+${b.qty} tubes (${b.qty * 80}g)</strong></span>
+          <button type="button" data-bulk-del="${i}" class="text-zinc-500 hover:text-rose-400">✕</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bulkQueueList').addEventListener('click', (e) => {
+      if (e.target.dataset.bulkDel !== undefined) {
+        bulkQueue.splice(Number(e.target.dataset.bulkDel), 1);
+        renderBulkQueue();
       }
     });
 
+    document.getElementById('commitBulkQueueBtn').addEventListener('click', async () => {
+      for (const item of bulkQueue) {
+        await incrementShadeStock(item.shade, item.qty * 80);
+      }
+      bulkQueue = [];
+      renderBulkQueue();
+      closeStockManager();
+    });
+
+    // Weigh / Adjust Tab
+    const sealedInput = document.getElementById('sealedTubeWeightInput');
+    const tareInput = document.getElementById('emptyTareWeightInput');
+    if (localStorage.getItem('colorbook_empty_tare')) tareInput.value = localStorage.getItem('colorbook_empty_tare');
+
+    sealedInput.addEventListener('input', () => {
+      const full = Number(sealedInput.value);
+      if (full > 80) {
+        const tare = Math.round((full - 80) * 10) / 10;
+        tareInput.value = tare;
+        localStorage.setItem('colorbook_empty_tare', tare);
+        updateWeighPreview();
+      }
+    });
+
+    tareInput.addEventListener('input', () => {
+      localStorage.setItem('colorbook_empty_tare', tareInput.value);
+      updateWeighPreview();
+    });
+
+    function syncAdjustShadeFields() {
+      const idx = Number(document.getElementById('adjustShadeSelect').value);
+      if (Number.isNaN(idx)) return;
+      const row = stockRows.find(r => r.item_code === SHADES[idx].code);
+      const curGrams = row ? Number(row.remaining_grams) : 0;
+      document.getElementById('weighScaleInput').value = '';
+      document.getElementById('weighExtraTubesInput').value = Math.floor(curGrams / 80);
+      updateWeighPreview();
+    }
+
+    function updateWeighPreview() {
+      const gross = Number(document.getElementById('weighScaleInput').value) || 0;
+      const tare = Number(tareInput.value) || 18;
+      const extraTubes = Number(document.getElementById('weighExtraTubesInput').value) || 0;
+      const opened = gross > 0 ? Math.max(0, Math.min(80, Math.round((gross - tare) * 10) / 10)) : 0;
+      const total = opened + (extraTubes * 80);
+      document.getElementById('weighResultPreview').textContent = `${total}g`;
+      return total;
+    }
+
+    document.getElementById('adjustShadeSelect').addEventListener('change', syncAdjustShadeFields);
+    document.getElementById('weighScaleInput').addEventListener('input', updateWeighPreview);
+    document.getElementById('weighExtraTubesInput').addEventListener('input', updateWeighPreview);
+
+    document.getElementById('confirmWeighBtn').addEventListener('click', async () => {
+      const idx = Number(document.getElementById('adjustShadeSelect').value);
+      if (Number.isNaN(idx)) return;
+      const shade = SHADES[idx];
+      const total = updateWeighPreview();
+      const row = stockRows.find(r => r.item_code === shade.code);
+      if (row) {
+        await supabase.from('dye_stock').update({ remaining_grams: total, updated_at: new Date().toISOString() }).eq('id', row.id);
+        row.remaining_grams = total;
+      } else {
+        await incrementShadeStock(shade, total);
+      }
+      renderStock();
+      closeStockManager();
+    });
+
     // =========================================================================
-    // CLIENTS & VISITS CRUD (COLOUR LOG)
+    // COLOUR LOG (CLIENTS, FORMULAS, MIXER & VISIT SCANNER)
     // =========================================================================
     async function loadClients() {
       const { data } = await supabase.from('clients').select('*').order('created_at', { ascending: false });
@@ -772,15 +1021,13 @@
 
     function renderClientList() {
       const q = document.getElementById('clientSearch').value.toLowerCase();
-      const filtered = clients.filter(c =>
-        c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q)
-      );
-      const container = document.getElementById('clientList');
+      const filtered = clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q));
+      const el = document.getElementById('clientList');
       if (!filtered.length) {
-        container.innerHTML = `<p class="text-xs text-zinc-500 p-4 text-center">No clients found.</p>`;
+        el.innerHTML = `<p class="text-xs text-zinc-500 p-6 text-center">No clients yet. Tap + Client above.</p>`;
         return;
       }
-      container.innerHTML = filtered.map(c => `
+      el.innerHTML = filtered.map(c => `
         <button data-client-id="${c.id}"
           class="w-full text-left p-3.5 rounded-2xl border transition ${c.id === selectedClientId ? 'bg-zinc-800 border-zinc-600' : 'bg-zinc-900 border-zinc-800/80 hover:border-zinc-700'}">
           <div class="text-sm font-semibold">${escapeHtml(c.name)}</div>
@@ -796,7 +1043,19 @@
       if (!btn) return;
       selectedClientId = btn.dataset.clientId;
       renderClientList();
+      // Mobile view switch: hide list column, show detail column cleanly
+      document.getElementById('clientListColumn').classList.add('hidden', 'lg:flex');
+      document.getElementById('clientDetailColumn').classList.remove('hidden');
+      document.getElementById('clientDetailColumn').classList.add('flex');
       await loadClientDetail();
+    });
+
+    document.getElementById('mobileBackToClientsBtn').addEventListener('click', () => {
+      selectedClientId = null;
+      renderClientList();
+      document.getElementById('clientDetailColumn').classList.add('hidden');
+      document.getElementById('clientDetailColumn').classList.remove('flex');
+      document.getElementById('clientListColumn').classList.remove('hidden');
     });
 
     async function loadClientDetail() {
@@ -805,44 +1064,128 @@
       document.getElementById('noClientSelected').classList.add('hidden');
       document.getElementById('clientDetailPanel').classList.remove('hidden');
       document.getElementById('detailClientName').textContent = client.name;
-      document.getElementById('detailClientMeta').textContent = client.phone || 'No phone number saved';
+      document.getElementById('detailClientMeta').textContent = client.phone || 'No phone saved';
 
       const notesEl = document.getElementById('detailClientNotes');
-      if (client.notes) {
-        notesEl.textContent = client.notes;
-        notesEl.classList.remove('hidden');
-      } else {
-        notesEl.classList.add('hidden');
-      }
+      notesEl.textContent = client.notes || '';
+      notesEl.classList.toggle('hidden', !client.notes);
 
-      const { data: visits } = await supabase
-        .from('visits')
-        .select('*')
-        .eq('client_id', client.id)
-        .order('visit_date', { ascending: false });
-
-      const visitsList = document.getElementById('visitsList');
+      const { data: visits } = await supabase.from('visits').select('*').eq('client_id', client.id).order('visit_date', { ascending: false });
+      const list = document.getElementById('visitsList');
       if (!visits?.length) {
-        visitsList.innerHTML = `<div class="bg-zinc-900/50 border border-zinc-800 rounded-3xl p-8 text-center text-xs text-zinc-500">No formula visits logged yet.</div>`;
+        list.innerHTML = `<div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-8 text-center text-xs text-zinc-500">No formulas logged yet. Tap + Formula above.</div>`;
         return;
       }
-
-      visitsList.innerHTML = visits.map(v => `
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 space-y-2.5">
+      list.innerHTML = visits.map(v => `
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-zinc-200">${escapeHtml(v.service || 'Colour Service')}</span>
             <span class="text-[11px] text-zinc-400">${escapeHtml(v.visit_date)}</span>
           </div>
-          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-xs text-emerald-300 font-medium">
-            ${escapeHtml(v.formula)}
-          </div>
+          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-xs text-emerald-300 font-medium">${escapeHtml(v.formula)}</div>
           ${v.notes ? `<p class="text-xs text-zinc-400">${escapeHtml(v.notes)}</p>` : ''}
-          ${v.photo_url ? `<img src="${escapeHtml(v.photo_url)}" class="rounded-2xl max-h-64 object-cover border border-zinc-800" />` : ''}
+          ${v.photo_url ? `<img src="${escapeHtml(v.photo_url)}" class="rounded-xl max-h-60 object-cover border border-zinc-800" />` : ''}
         </div>
       `).join('');
     }
 
-    // New Client Modal
+    // Mixer Logic
+    function addShadeToMixer(shade, grams = 30, dev = '6%') {
+      const existing = mixerItems.find(m => m.shade.code === shade.code && m.dev === dev);
+      if (existing) existing.grams += grams;
+      else mixerItems.push({ shade, grams, dev });
+      renderMixer();
+    }
+
+    function renderMixer() {
+      const list = document.getElementById('mixerBowlList');
+      const ratio = Number(document.getElementById('ratioSlider').value);
+      document.getElementById('ratioDisplayLabel').textContent = `1 : ${ratio}`;
+
+      if (!mixerItems.length) {
+        list.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Select a shade from the 3 dropdowns above or scan a tube.</p>`;
+      } else {
+        list.innerHTML = mixerItems.map((item, idx) => `
+          <div class="flex items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-xl p-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0" style="background:${item.shade.hex}"></span>
+              <span class="text-xs font-semibold truncate">${item.shade.name}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <input type="number" min="1" max="500" value="${item.grams}" data-mix-grams="${idx}"
+                class="w-14 bg-zinc-950 border border-zinc-700 rounded-lg px-1.5 py-1 text-xs text-right text-white select-text" />
+              <span class="text-[11px] text-zinc-400">g</span>
+              <select data-mix-dev="${idx}" class="bg-zinc-950 border border-zinc-700 rounded-lg px-1.5 py-1 text-xs text-white">
+                <option value="3%" ${item.dev === '3%' ? 'selected' : ''}>3%</option>
+                <option value="6%" ${item.dev === '6%' ? 'selected' : ''}>6%</option>
+                <option value="9%" ${item.dev === '9%' ? 'selected' : ''}>9%</option>
+              </select>
+              <button type="button" data-mix-del="${idx}" class="text-zinc-500 hover:text-rose-400 px-1 text-xs">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const totalDye = mixerItems.reduce((s, m) => s + (Number(m.grams) || 0), 0);
+      const totalDev = Math.round(totalDye * ratio * 10) / 10;
+      document.getElementById('totalDyeGrams').textContent = `${totalDye}g`;
+      document.getElementById('totalDevGrams').textContent = `${totalDev}g`;
+      document.getElementById('totalBowlGrams').textContent = `${totalDye + totalDev}g`;
+
+      if (mixerItems.length) {
+        const lines = mixerItems.map(m => `${m.shade.name} ${m.grams}g (${m.dev})`);
+        document.getElementById('visitFormulaInput').value = `${lines.join(' + ')} — 1:${ratio} (${totalDye}g dye : ${totalDev}g dev)`;
+      }
+    }
+
+    document.getElementById('mixerBowlList').addEventListener('input', (e) => {
+      if (e.target.dataset.mixGrams !== undefined) {
+        mixerItems[Number(e.target.dataset.mixGrams)].grams = Number(e.target.value) || 0;
+        renderMixer();
+      }
+    });
+    document.getElementById('mixerBowlList').addEventListener('change', (e) => {
+      if (e.target.dataset.mixDev !== undefined) {
+        mixerItems[Number(e.target.dataset.mixDev)].dev = e.target.value;
+        renderMixer();
+      }
+    });
+    document.getElementById('mixerBowlList').addEventListener('click', (e) => {
+      if (e.target.dataset.mixDel !== undefined) {
+        mixerItems.splice(Number(e.target.dataset.mixDel), 1);
+        renderMixer();
+      }
+    });
+    document.getElementById('ratioSlider').addEventListener('input', renderMixer);
+
+    // Visit Scanner
+    document.getElementById('openVisitScannerBtn').addEventListener('click', async () => {
+      document.getElementById('visitScannerBox').classList.remove('hidden');
+      if (!visitQrScanner) visitQrScanner = new Html5Qrcode('visitReader');
+      if (visitScannerActive) {
+        try { await visitQrScanner.resume(); } catch (_) {}
+        return;
+      }
+      await visitQrScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 100 } }, (txt) => {
+        const code = txt.trim();
+        const shade = SHADES.find(s => s.code === code) || (barcodeMap[code] !== undefined ? SHADES[barcodeMap[code]] : null);
+        if (shade) {
+          addShadeToMixer(shade, 30, '6%');
+          pauseVisitScanner();
+        }
+      });
+      visitScannerActive = true;
+    });
+
+    function pauseVisitScanner() {
+      document.getElementById('visitScannerBox').classList.add('hidden');
+      if (visitQrScanner && visitScannerActive) {
+        try { visitQrScanner.pause(true); } catch (_) {}
+      }
+    }
+    document.getElementById('closeVisitScannerBtn').addEventListener('click', pauseVisitScanner);
+
+    // Client & Visit Modals
     document.getElementById('openNewClientBtn').addEventListener('click', () => document.getElementById('newClientModal').classList.add('open'));
     document.getElementById('closeNewClientBtn').addEventListener('click', () => document.getElementById('newClientModal').classList.remove('open'));
     document.getElementById('newClientForm').addEventListener('submit', async (e) => {
@@ -853,7 +1196,6 @@
         phone: document.getElementById('clientPhoneInput').value.trim(),
         notes: document.getElementById('clientNotesInput').value.trim()
       }).select().single();
-
       if (!error && data) {
         document.getElementById('newClientForm').reset();
         document.getElementById('newClientModal').classList.remove('open');
@@ -865,15 +1207,12 @@
     });
 
     document.getElementById('deleteClientBtn').addEventListener('click', async () => {
-      if (!selectedClientId || !confirm('Delete this client and all their formula history?')) return;
+      if (!selectedClientId || !confirm('Delete this client and their formula history?')) return;
       await supabase.from('clients').delete().eq('id', selectedClientId);
-      selectedClientId = null;
-      document.getElementById('clientDetailPanel').classList.add('hidden');
-      document.getElementById('noClientSelected').classList.remove('hidden');
+      document.getElementById('mobileBackToClientsBtn').click();
       await loadClients();
     });
 
-    // New Visit Modal
     document.getElementById('openNewVisitBtn').addEventListener('click', () => {
       mixerItems = [];
       renderMixer();
@@ -884,7 +1223,7 @@
     });
 
     document.getElementById('closeNewVisitBtn').addEventListener('click', () => {
-      pauseScanner();
+      pauseVisitScanner();
       document.getElementById('newVisitModal').classList.remove('open');
     });
 
@@ -893,17 +1232,13 @@
       if (!selectedClientId) return;
       const btn = document.getElementById('saveVisitBtn');
       btn.disabled = true;
-      btn.textContent = 'Saving...';
 
       let photoUrl = null;
       const file = document.getElementById('visitPhotoInput').files[0];
       if (file) {
         const path = `${currentUser.id}/${Date.now()}-${file.name}`;
         const { error: upErr } = await supabase.storage.from('formula-photos').upload(path, file);
-        if (!upErr) {
-          const { data: pub } = supabase.storage.from('formula-photos').getPublicUrl(path);
-          photoUrl = pub.publicUrl;
-        }
+        if (!upErr) photoUrl = supabase.storage.from('formula-photos').getPublicUrl(path).data.publicUrl;
       }
 
       const { error } = await supabase.from('visits').insert({
@@ -916,195 +1251,24 @@
         photo_url: photoUrl
       });
 
-      // Deduct used grams from dye_stock if checked
       if (!error && document.getElementById('deductStockCheckbox').checked && mixerItems.length) {
         for (const item of mixerItems) {
           const row = stockRows.find(r => r.item_code === item.shade.code);
           if (row) {
-            const nextGrams = Math.max(0, Number(row.remaining_grams) - Number(item.grams));
-            await supabase.from('dye_stock')
-              .update({ remaining_grams: nextGrams, updated_at: new Date().toISOString() })
-              .eq('id', row.id);
+            const next = Math.max(0, Number(row.remaining_grams) - Number(item.grams));
+            await supabase.from('dye_stock').update({ remaining_grams: next, updated_at: new Date().toISOString() }).eq('id', row.id);
+            row.remaining_grams = next;
           }
         }
-        await loadStock();
+        renderStock();
       }
 
       btn.disabled = false;
-      btn.textContent = 'Save Formula Visit';
       if (!error) {
-        pauseScanner();
+        pauseVisitScanner();
         document.getElementById('newVisitModal').classList.remove('open');
         await loadClientDetail();
       }
-    });
-
-    // =========================================================================
-    // PAGE 2: STOCK TRACKING & OPENED TUBE SCALE CALCULATOR
-    // =========================================================================
-    async function loadStock() {
-      let { data } = await supabase.from('dye_stock').select('*').order('line').order('shade_name');
-      if (!data || data.length === 0) {
-        await supabase.rpc('seed_invoice_dye_stock');
-        const res = await supabase.from('dye_stock').select('*').order('line').order('shade_name');
-        data = res.data || [];
-      }
-      stockRows = data;
-      renderStock();
-    }
-
-    document.getElementById('seedStockBtn').addEventListener('click', async () => {
-      await supabase.rpc('seed_invoice_dye_stock');
-      await loadStock();
-    });
-
-    function renderStock() {
-      const q = document.getElementById('stockSearchInput').value.toLowerCase();
-      const totalGrams = stockRows.reduce((s, r) => s + Number(r.remaining_grams), 0);
-      const lowRows = stockRows.filter(r => Number(r.remaining_grams) < 80);
-
-      document.getElementById('statTotalGrams').textContent = `${Math.round(totalGrams)}g`;
-      document.getElementById('statTotalTubes').textContent = `${(totalGrams / 80).toFixed(1)} tubes eq.`;
-      document.getElementById('statShadeCount').textContent = stockRows.length;
-      document.getElementById('statLowStockCount').textContent = lowRows.length;
-
-      const badge = document.getElementById('lowStockNavBadge');
-      if (lowRows.length > 0) {
-        badge.textContent = lowRows.length;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-
-      const filtered = stockRows.filter(r => {
-        if (activeStockLine !== 'all' && r.line !== activeStockLine) return false;
-        if (lowStockOnly && Number(r.remaining_grams) >= 80) return false;
-        if (q && !r.shade_name.toLowerCase().includes(q) && !r.tone.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      const lineLabels = {
-        fashion: 'Primience',
-        enrich: 'Enrich (Grey)',
-        ultist: 'ULTIST'
-      };
-
-      const tbody = document.getElementById('stockTableBody');
-      tbody.innerHTML = filtered.map(r => {
-        const g = Number(r.remaining_grams);
-        const tubes = (g / 80).toFixed(2);
-        const isLow = g < 80;
-        return `
-          <tr class="hover:bg-zinc-950/50">
-            <td class="py-3 px-4">
-              <div class="flex items-center gap-2.5">
-                <span class="w-4 h-4 rounded-full border border-white/20 shrink-0" style="background:${r.hex}"></span>
-                <div>
-                  <div class="font-semibold text-zinc-100">${escapeHtml(r.shade_name)}</div>
-                  <div class="text-[11px] text-zinc-400">${escapeHtml(r.tone)}</div>
-                </div>
-              </div>
-            </td>
-            <td class="py-3 px-3 text-zinc-400">${lineLabels[r.line] || r.line}</td>
-            <td class="py-3 px-3 font-semibold ${isLow ? 'text-amber-400' : 'text-emerald-400'}">${g}g</td>
-            <td class="py-3 px-3 text-zinc-300">${tubes}</td>
-            <td class="py-3 px-4 text-right">
-              <div class="inline-flex items-center gap-1.5">
-                <button data-stock-delta="-80" data-stock-id="${r.id}" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200">-1 Tube</button>
-                <button data-stock-delta="80" data-stock-id="${r.id}" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200">+1 Tube</button>
-                <button data-stock-weigh="${r.id}" class="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold">Weigh</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    document.querySelectorAll('.stock-filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeStockLine = btn.dataset.stockLine;
-        document.querySelectorAll('.stock-filter-btn').forEach(b => {
-          b.className = b === btn
-            ? 'stock-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950'
-            : 'stock-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800';
-        });
-        renderStock();
-      });
-    });
-
-    document.getElementById('toggleLowStockOnlyBtn').addEventListener('click', (e) => {
-      lowStockOnly = !lowStockOnly;
-      e.target.classList.toggle('bg-amber-500/20', lowStockOnly);
-      e.target.classList.toggle('border-amber-500/40', lowStockOnly);
-      renderStock();
-    });
-
-    document.getElementById('stockSearchInput').addEventListener('input', renderStock);
-
-    document.getElementById('stockTableBody').addEventListener('click', async (e) => {
-      const deltaBtn = e.target.closest('[data-stock-delta]');
-      if (deltaBtn) {
-        const id = deltaBtn.dataset.stockId;
-        const delta = Number(deltaBtn.dataset.stockDelta);
-        const row = stockRows.find(r => r.id === id);
-        if (!row) return;
-        const next = Math.max(0, Number(row.remaining_grams) + delta);
-        await supabase.from('dye_stock').update({ remaining_grams: next, updated_at: new Date().toISOString() }).eq('id', id);
-        await loadStock();
-        return;
-      }
-
-      const weighBtn = e.target.closest('[data-stock-weigh]');
-      if (weighBtn) {
-        weighingRow = stockRows.find(r => r.id === weighBtn.dataset.stockWeigh);
-        if (!weighingRow) return;
-        document.getElementById('weighModalTitle').textContent = `Weigh: ${weighingRow.shade_name}`;
-        document.getElementById('weighScaleInput').value = '';
-        document.getElementById('weighExtraTubesInput').value = Math.max(0, Math.floor(Number(weighingRow.remaining_grams) / 80) - 1);
-        updateWeighPreview();
-        document.getElementById('weighModal').classList.add('open');
-      }
-    });
-
-    // Sealed Tube -> Empty Tare Weight Auto-Calc
-    const sealedInput = document.getElementById('sealedTubeWeightInput');
-    const tareInput = document.getElementById('emptyTareWeightInput');
-    const savedTare = localStorage.getItem('colorbook_empty_tare');
-    if (savedTare) tareInput.value = savedTare;
-
-    sealedInput.addEventListener('input', () => {
-      const full = Number(sealedInput.value);
-      if (full > 80) {
-        const tare = Math.round((full - 80) * 10) / 10;
-        tareInput.value = tare;
-        localStorage.setItem('colorbook_empty_tare', tare);
-      }
-    });
-
-    tareInput.addEventListener('input', () => {
-      localStorage.setItem('colorbook_empty_tare', tareInput.value);
-    });
-
-    function updateWeighPreview() {
-      const gross = Number(document.getElementById('weighScaleInput').value) || 0;
-      const tare = Number(tareInput.value) || 18;
-      const extraTubes = Number(document.getElementById('weighExtraTubesInput').value) || 0;
-      const openedDye = gross > 0 ? Math.max(0, Math.min(80, Math.round((gross - tare) * 10) / 10)) : 0;
-      const total = openedDye + (extraTubes * 80);
-      document.getElementById('weighResultPreview').textContent = `${total}g`;
-      return total;
-    }
-
-    document.getElementById('weighScaleInput').addEventListener('input', updateWeighPreview);
-    document.getElementById('weighExtraTubesInput').addEventListener('input', updateWeighPreview);
-    document.getElementById('closeWeighModalBtn').addEventListener('click', () => document.getElementById('weighModal').classList.remove('open'));
-
-    document.getElementById('confirmWeighBtn').addEventListener('click', async () => {
-      if (!weighingRow) return;
-      const total = updateWeighPreview();
-      await supabase.from('dye_stock').update({ remaining_grams: total, updated_at: new Date().toISOString() }).eq('id', weighingRow.id);
-      document.getElementById('weighModal').classList.remove('open');
-      await loadStock();
     });
 
     function escapeHtml(str) {
