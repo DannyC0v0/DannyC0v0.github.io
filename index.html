@@ -88,7 +88,7 @@
 
   <!-- MAIN APP SHELL -->
   <div id="appView" class="hidden w-full h-full flex flex-col">
-    <!-- Top Bar (Safe-area aware for iPadOS PWA status bar) -->
+    <!-- Top Bar -->
     <header class="shrink-0 bg-zinc-950/95 border-b border-zinc-800/80 safe-top px-3 pb-2.5">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 shrink-0">
@@ -199,7 +199,7 @@
       <div id="stockListContainer" class="app-scroll flex-1 space-y-1.5 pr-0.5"></div>
     </main>
   </div>
-  <!-- ========================================================= -->
+    <!-- ========================================================= -->
   <!-- MODAL: ADD / ADJUST STOCK (SCAN, BULK ADD, USED / WEIGH)  -->
   <!-- ========================================================= -->
   <div id="stockManagerModal" class="modal-backdrop items-end sm:items-center justify-center safe-modal-pad">
@@ -216,54 +216,86 @@
       </div>
 
       <div class="app-scroll flex-1 min-w-0 space-y-3 pr-0.5">
-        <!-- TAB 1: SCAN BARCODE -> POP-UP WITH LINE & COLOUR -> ADD -->
-        <div id="smTabScan" class="space-y-3 min-w-0">
+        <!-- SHARED CAMERA SCANNER FOR SCAN & BULK TABS -->
+        <div id="stockScannerWrapper" class="space-y-2.5 min-w-0">
           <div id="stockScanToast" class="hidden bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs rounded-xl px-3 py-2 font-medium"></div>
           <div id="stockReader" class="rounded-2xl overflow-hidden border border-zinc-800 bg-black min-h-[190px]"></div>
+        </div>
 
-          <!-- POP-UP CARD APPEARS IMMEDIATELY ONCE A BARCODE SCANS -->
-          <div id="scanResultPopup" class="hidden bg-zinc-950 border-2 border-amber-400/70 rounded-2xl p-3.5 space-y-3 text-xs min-w-0 shadow-xl ring-4 ring-amber-400/10">
+        <!-- TAB 1: SINGLE SCAN -> RECOGNIZED COLOUR POP-UP CARD -->
+        <div id="smTabScan" class="space-y-3 min-w-0">
+          <p id="scanWaitingHint" class="text-center text-xs text-zinc-400 py-2">
+            Point camera at a tube barcode. First scan links it to a shade; next scans pop up the colour card directly.
+          </p>
+
+          <!-- RECOGNIZED COLOUR POP-UP CARD (SHOWN ON SUBSEQUENT SCANS OR AFTER LINKING) -->
+          <div id="scanColorCard" class="hidden bg-zinc-950 border-2 border-emerald-400/60 rounded-2xl p-3.5 space-y-3 text-xs min-w-0 shadow-xl ring-4 ring-emerald-400/10">
             <div class="flex items-center justify-between gap-2 min-w-0">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/40 shrink-0">
-                  Scanned
-                </span>
-                <span id="scannedBarcodeDisplay" class="font-mono font-semibold text-white truncate"></span>
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span id="scanCardSwatch" class="w-8 h-8 rounded-xl border border-white/20 shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span id="scanCardName" class="text-sm font-bold text-white truncate"></span>
+                    <span id="scanCardLine" class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 shrink-0"></span>
+                  </div>
+                  <div id="scanCardTone" class="text-[11px] text-zinc-400 truncate"></div>
+                  <div class="text-[10px] font-mono text-zinc-500 truncate">Barcode: <span id="scanCardBarcode"></span></div>
+                </div>
               </div>
-              <button type="button" id="resetScanBtn" class="text-[11px] text-zinc-400 hover:text-white underline shrink-0">
-                Scan Again
+              <button type="button" id="relinkScanBarcodeBtn" class="text-[11px] text-amber-300 hover:text-amber-200 underline shrink-0">
+                Change
               </button>
             </div>
 
-            <div class="min-w-0">
-              <label class="block text-[11px] text-zinc-400 mb-1">1. Line</label>
-              <select id="scanLineSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
-                <option value="">Choose line...</option>
-                <option value="fashion">Primience (Fashion &amp; Control)</option>
-                <option value="enrich">Primience Enrich (Grey)</option>
-                <option value="ultist">ULTIST</option>
-              </select>
+            <div class="flex gap-2">
+              <button type="button" id="dismissScanCardBtn"
+                class="px-3 py-2.5 rounded-xl border border-zinc-800 text-zinc-400 hover:text-white font-semibold">
+                Cancel
+              </button>
+              <button type="button" id="confirmScanAddBtn"
+                class="flex-1 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl">
+                Add (+1 Tube / 80g)
+              </button>
             </div>
-
-            <div class="min-w-0">
-              <label class="block text-[11px] text-zinc-400 mb-1">2. Colour / Shade</label>
-              <select id="scanShadeSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
-                <option value="">Choose colour...</option>
-              </select>
-            </div>
-
-            <button type="button" id="confirmScanAddBtn"
-              class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl">
-              Add (+1 Tube / 80g)
-            </button>
           </div>
         </div>
 
-        <!-- TAB 2: BULK ADD (LINE -> COLOUR -> TUBES) -->
+        <!-- TAB 2: BULK ADD (SCAN BARCODE -> POP-UP COLOUR CARD + TUBE QTY -> QUEUE) -->
         <div id="smTabBulk" class="hidden space-y-3 text-xs min-w-0">
-          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5 min-w-0">
-            <div class="font-semibold text-zinc-200">Bulk Add Tubes</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 min-w-0">
+          <!-- RECOGNIZED COLOUR CARD WITH QUANTITY PICKER FOR BULK -->
+          <div id="bulkColorCard" class="hidden bg-zinc-950 border-2 border-emerald-400/60 rounded-2xl p-3.5 space-y-3 min-w-0 shadow-xl ring-4 ring-emerald-400/10">
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span id="bulkCardSwatch" class="w-8 h-8 rounded-xl border border-white/20 shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span id="bulkCardName" class="text-sm font-bold text-white truncate"></span>
+                    <span id="bulkCardLine" class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 shrink-0"></span>
+                  </div>
+                  <div id="bulkCardTone" class="text-[11px] text-zinc-400 truncate"></div>
+                </div>
+              </div>
+              <button type="button" id="relinkBulkBarcodeBtn" class="text-[11px] text-amber-300 hover:text-amber-200 underline shrink-0">
+                Change
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" id="bulkQtyMinusBtn" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-700 text-sm font-bold text-white">−</button>
+              <input id="bulkScanQtyInput" type="number" min="1" value="1"
+                class="w-16 h-9 bg-zinc-900 border border-zinc-700 rounded-xl text-center text-sm font-bold text-white select-text" />
+              <button type="button" id="bulkQtyPlusBtn" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-700 text-sm font-bold text-white">+</button>
+              <button type="button" id="confirmBulkScanAddBtn"
+                class="flex-1 h-9 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl">
+                Add to Bulk List
+              </button>
+            </div>
+          </div>
+
+          <!-- MANUAL FALLBACK DROPDOWNS -->
+          <details class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5 min-w-0">
+            <summary class="font-semibold text-zinc-300 cursor-pointer">Or add manually without scanning</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 min-w-0">
               <div class="min-w-0">
                 <label class="block text-[11px] text-zinc-400 mb-1">Line</label>
                 <select id="bulkLineSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
@@ -281,7 +313,7 @@
               </div>
             </div>
 
-            <div class="flex gap-2 min-w-0">
+            <div class="flex gap-2 pt-1 min-w-0">
               <input id="bulkTubesQtyInput" type="number" min="1" value="1" placeholder="Tubes"
                 class="w-24 shrink-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-center text-white select-text" />
               <button type="button" id="addToBulkQueueBtn"
@@ -289,14 +321,14 @@
                 Add to List
               </button>
             </div>
+          </details>
 
-            <div id="bulkQueueList" class="space-y-1.5 min-w-0"></div>
+          <div id="bulkQueueList" class="space-y-1.5 min-w-0"></div>
 
-            <button type="button" id="commitBulkQueueBtn"
-              class="hidden w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl">
-              Save All to Stock
-            </button>
-          </div>
+          <button type="button" id="commitBulkQueueBtn"
+            class="hidden w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl">
+            Save All to Stock
+          </button>
         </div>
 
         <!-- TAB 3: USED (WEIGH OPENED TUBE / SET REMAINING GRAMS) -->
@@ -366,6 +398,85 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- POPUP MODAL: FIRST-TIME BARCODE LINK (SAVES TO DB)        -->
+  <!-- ========================================================= -->
+  <div id="linkBarcodeModal" class="modal-backdrop items-center justify-center safe-modal-pad" style="z-index: 55;">
+    <div class="bg-zinc-900 border-2 border-amber-400/70 rounded-3xl w-full max-w-md min-w-0 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/40 shrink-0">
+            New Barcode
+          </span>
+          <span id="linkBarcodeValue" class="font-mono text-xs font-semibold text-white truncate"></span>
+        </div>
+        <button type="button" id="closeLinkBarcodeBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
+      </div>
+
+      <p class="text-xs text-zinc-400">
+        First time scanning this barcode. Link it once to a line and colour—future scans will pop up the colour card automatically.
+      </p>
+
+      <div class="space-y-3 text-xs min-w-0">
+        <div class="min-w-0">
+          <label class="block text-[11px] text-zinc-400 mb-1">1. Line</label>
+          <select id="linkLineSelect" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white">
+            <option value="">Choose line...</option>
+            <option value="fashion">Primience (Fashion &amp; Control)</option>
+            <option value="enrich">Primience Enrich (Grey)</option>
+            <option value="ultist">ULTIST</option>
+          </select>
+        </div>
+
+        <div class="min-w-0">
+          <label class="block text-[11px] text-zinc-400 mb-1">2. Colour / Shade</label>
+          <select id="linkShadeSelect" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white">
+            <option value="">Choose colour...</option>
+          </select>
+        </div>
+
+        <button type="button" id="saveBarcodeLinkBtn"
+          class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl text-sm">
+          Save Barcode Link
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POPUP MODAL: STOCK ITEM DETAIL & DELETE                   -->
+  <!-- ========================================================= -->
+  <div id="stockItemModal" class="modal-backdrop items-center justify-center safe-modal-pad" style="z-index: 50;">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-sm min-w-0 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="stockDetailSwatch" class="w-9 h-9 rounded-2xl border border-white/20 shrink-0"></span>
+          <div class="min-w-0">
+            <h3 id="stockDetailName" class="text-base font-semibold truncate"></h3>
+            <p id="stockDetailTone" class="text-xs text-zinc-400 truncate"></p>
+          </div>
+        </div>
+        <button type="button" id="closeStockItemModalBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
+      </div>
+
+      <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 flex items-center justify-between text-xs">
+        <span class="text-zinc-400">Current Stock</span>
+        <span id="stockDetailQty" class="text-sm font-bold text-emerald-400">0g</span>
+      </div>
+
+      <div class="flex gap-2 text-xs">
+        <button type="button" id="stockDetailMinusTubeBtn"
+          class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-semibold py-2.5 rounded-xl border border-zinc-700">
+          −1 Tube (80g)
+        </button>
+        <button type="button" id="stockDetailDeleteBtn"
+          class="flex-1 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-semibold py-2.5 rounded-xl">
+          Delete Stock
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- MODAL: NEW CLIENT (NO PHONE NUMBER)                       -->
   <!-- ========================================================= -->
   <div id="newClientModal" class="modal-backdrop items-center justify-center safe-modal-pad">
@@ -391,7 +502,7 @@
       </form>
     </div>
   </div>
-  <!-- ========================================================= -->
+    <!-- ========================================================= -->
   <!-- MODAL: LOG FORMULA (DATE + TIME, SERVICE BELOW,           -->
   <!-- BEFORE/AFTER + EXTRA PHOTOS, 3 SHADE DROPDOWNS)           -->
   <!-- ========================================================= -->
@@ -509,7 +620,7 @@
       <img id="lightboxImg" src="" alt="Preview" class="w-full max-h-[75dvh] object-contain rounded-2xl bg-black" />
     </div>
   </div>
-  <script type="module">
+    <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
     const SUPABASE_URL = 'https://zaktvtmxdinsglkqxavi.supabase.co';
@@ -605,6 +716,8 @@
       { line: 'ultist', group: 'ULTIST Pure / Clear', code: '93626', name: 'PME UT CYAN', tone: 'ULTIST Pure Cyan', hex: '#1e6478' }
     ];
 
+    const LINE_LABELS = { fashion: 'Primience', enrich: 'Enrich', ultist: 'ULTIST' };
+
     let currentUser = null;
     let clients = [];
     let selectedClientId = null;
@@ -613,10 +726,17 @@
     let activeStockLine = 'all';
     let lowStockOnly = false;
     let bulkQueue = [];
+    let selectedStockRow = null;
 
     let stockQrScanner = null;
     let stockScannerActive = false;
+    let activeSmTab = 'scan';
     let scannedBarcodeValue = null;
+    let pendingLinkBarcode = null;
+    let pendingLinkContext = null; // 'scan' | 'bulk'
+    let scannedShadeForSingle = null;
+    let scannedShadeForBulk = null;
+
     let visitQrScanner = null;
     let visitScannerActive = false;
     const barcodeMap = JSON.parse(localStorage.getItem('colorbook_barcode_map') || '{}');
@@ -662,7 +782,7 @@
       document.getElementById('authView').classList.toggle('hidden', !!currentUser);
       document.getElementById('appView').classList.toggle('hidden', !currentUser);
       if (currentUser) {
-        await Promise.all([loadClients(), loadStock()]);
+        await Promise.all([loadClients(), loadStock(), loadBarcodeLinks()]);
       }
     }
 
@@ -742,7 +862,7 @@
       });
     }
 
-    bindLineToShadeSelect('scanLineSelect', 'scanShadeSelect');
+    bindLineToShadeSelect('linkLineSelect', 'linkShadeSelect');
     bindLineToShadeSelect('bulkLineSelect', 'bulkShadeSelect');
     bindLineToShadeSelect('usedLineSelect', 'usedShadeSelect');
 
@@ -762,7 +882,45 @@
       });
     });
 
-    // STOCK TRACKING
+    // BARCODE LINKS (DB + LOCAL CACHE)
+    async function loadBarcodeLinks() {
+      try {
+        const { data, error } = await withTimeout(
+          supabase.from('barcode_links').select('barcode, item_code')
+        );
+        if (error) return;
+        (data || []).forEach(row => {
+          const idx = SHADES.findIndex(s => s.code === row.item_code);
+          if (idx >= 0) barcodeMap[row.barcode] = idx;
+        });
+        localStorage.setItem('colorbook_barcode_map', JSON.stringify(barcodeMap));
+      } catch (_) {}
+    }
+
+    function resolveShadeFromBarcode(code) {
+      const directIdx = SHADES.findIndex(s => s.code === code);
+      if (directIdx >= 0) return SHADES[directIdx];
+      const mappedIdx = barcodeMap[code];
+      if (mappedIdx !== undefined && SHADES[mappedIdx]) return SHADES[mappedIdx];
+      return null;
+    }
+
+    async function saveBarcodeLinkToDb(barcode, shade) {
+      if (!currentUser || !barcode || !shade) return;
+      try {
+        await withTimeout(
+          supabase.from('barcode_links').upsert({
+            user_id: currentUser.id,
+            barcode,
+            item_code: shade.code,
+            line: shade.line,
+            shade_name: shade.name
+          }, { onConflict: 'user_id,barcode' })
+        );
+      } catch (_) {}
+    }
+
+    // STOCK TRACKING & ROW CLICK DELETE MODAL
     async function loadStock() {
       const { data, error } = await withTimeout(
         supabase.from('dye_stock').select('*').order('line').order('shade_name')
@@ -802,19 +960,19 @@
         return;
       }
 
-      const lineTag = { fashion: 'Primience', enrich: 'Enrich', ultist: 'ULTIST' };
       container.innerHTML = filtered.map(r => {
         const g = Number(r.remaining_grams);
         const tubes = (g / 80).toFixed(1);
         const isLow = g < 80;
         return `
-          <div class="bg-zinc-900 border ${isLow ? 'border-amber-500/30' : 'border-zinc-800/90'} rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <button type="button" data-stock-code="${escapeHtml(r.item_code)}"
+            class="w-full text-left bg-zinc-900 hover:bg-zinc-800/80 border ${isLow ? 'border-amber-500/30' : 'border-zinc-800/90'} rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-4 h-4 rounded-full border border-white/20 shrink-0" style="background:${escapeHtml(r.hex)}"></span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="text-xs font-semibold text-zinc-100 truncate">${escapeHtml(r.shade_name)}</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${lineTag[r.line] || escapeHtml(r.line)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${LINE_LABELS[r.line] || escapeHtml(r.line)}</span>
                 </div>
                 <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(r.tone)}</div>
               </div>
@@ -823,10 +981,77 @@
               <div class="text-xs font-bold ${isLow ? 'text-amber-400' : 'text-emerald-400'}">${g}g</div>
               <div class="text-[10px] text-zinc-500">${tubes} tubes</div>
             </div>
-          </div>
+          </button>
         `;
       }).join('');
     }
+
+    function openStockItemModal(row) {
+      selectedStockRow = row;
+      document.getElementById('stockDetailSwatch').style.background = row.hex || '#71717a';
+      document.getElementById('stockDetailName').textContent = row.shade_name;
+      document.getElementById('stockDetailTone').textContent = `${LINE_LABELS[row.line] || row.line} · ${row.tone}`;
+      document.getElementById('stockDetailQty').textContent = `${Number(row.remaining_grams)}g (${(Number(row.remaining_grams) / 80).toFixed(1)} tubes)`;
+      document.getElementById('stockItemModal').classList.add('open');
+    }
+
+    function closeStockItemModal() {
+      selectedStockRow = null;
+      document.getElementById('stockItemModal').classList.remove('open');
+    }
+
+    document.getElementById('stockListContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-stock-code]');
+      if (!btn) return;
+      const row = stockRows.find(r => r.item_code === btn.dataset.stockCode);
+      if (row) openStockItemModal(row);
+    });
+
+    document.getElementById('closeStockItemModalBtn').addEventListener('click', closeStockItemModal);
+
+    document.getElementById('stockDetailMinusTubeBtn').addEventListener('click', async () => {
+      if (!selectedStockRow) return;
+      const btn = document.getElementById('stockDetailMinusTubeBtn');
+      btn.disabled = true;
+      try {
+        const next = Math.max(0, Number(selectedStockRow.remaining_grams) - 80);
+        const ok = await setShadeGrams(selectedStockRow, next);
+        if (ok) closeStockItemModal();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('stockDetailDeleteBtn').addEventListener('click', async () => {
+      if (!selectedStockRow || !confirm(`Delete ${selectedStockRow.shade_name} from stock?`)) return;
+      const target = selectedStockRow;
+      const btn = document.getElementById('stockDetailDeleteBtn');
+      btn.disabled = true;
+      try {
+        const { data, error } = await withTimeout(
+          supabase
+            .from('dye_stock')
+            .delete()
+            .eq('id', target.id)
+            .select('id')
+        );
+        if (error) {
+          alert('Failed to delete stock: ' + error.message);
+          return;
+        }
+        if (!data || data.length === 0) {
+          alert('Stock item was not deleted.');
+          return;
+        }
+        stockRows = stockRows.filter(r => r.id !== target.id);
+        renderStock();
+        closeStockItemModal();
+      } catch (err) {
+        alert('Failed to delete stock: ' + (err?.message || err));
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     document.querySelectorAll('.stock-filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -849,7 +1074,7 @@
 
     document.getElementById('stockSearchInput').addEventListener('input', renderStock);
 
-    // STOCK MANAGER MODAL (SCAN POP-UP / BULK ADD / USED)
+    // STOCK MANAGER MODAL (SCAN / BULK ADD / USED)
     async function openStockManager(tab = 'scan') {
       await loadStock();
       document.getElementById('stockManagerModal').classList.add('open');
@@ -861,53 +1086,124 @@
       document.getElementById('stockManagerModal').classList.remove('open');
     }
 
+    function showRecognizedCardForTab(shade, code, tab) {
+      if (tab === 'bulk') {
+        scannedShadeForBulk = shade;
+        document.getElementById('bulkCardSwatch').style.background = shade.hex;
+        document.getElementById('bulkCardName').textContent = shade.name;
+        document.getElementById('bulkCardLine').textContent = LINE_LABELS[shade.line] || shade.line;
+        document.getElementById('bulkCardTone').textContent = shade.tone;
+        document.getElementById('bulkScanQtyInput').value = 1;
+        const card = document.getElementById('bulkColorCard');
+        card.classList.remove('hidden');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        scannedShadeForSingle = shade;
+        document.getElementById('scanCardSwatch').style.background = shade.hex;
+        document.getElementById('scanCardName').textContent = shade.name;
+        document.getElementById('scanCardLine').textContent = LINE_LABELS[shade.line] || shade.line;
+        document.getElementById('scanCardTone').textContent = shade.tone;
+        document.getElementById('scanCardBarcode').textContent = code;
+        document.getElementById('scanWaitingHint').classList.add('hidden');
+        const card = document.getElementById('scanColorCard');
+        card.classList.remove('hidden');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function openLinkBarcodePopup(code, tab) {
+      pendingLinkBarcode = code;
+      pendingLinkContext = tab;
+      document.getElementById('linkBarcodeValue').textContent = code;
+      document.getElementById('linkLineSelect').value = '';
+      populateShadeSelect(document.getElementById('linkShadeSelect'), 'Choose colour...', null);
+      document.getElementById('linkBarcodeModal').classList.add('open');
+    }
+
+    function handleBarcodeScanned(code) {
+      if (!code || code === scannedBarcodeValue) return;
+      scannedBarcodeValue = code;
+      playScanBeep();
+
+      const matchedShade = resolveShadeFromBarcode(code);
+      if (matchedShade) {
+        showRecognizedCardForTab(matchedShade, code, activeSmTab);
+      } else {
+        openLinkBarcodePopup(code, activeSmTab);
+      }
+    }
+
+    document.getElementById('saveBarcodeLinkBtn').addEventListener('click', async () => {
+      const rawVal = document.getElementById('linkShadeSelect').value;
+      if (rawVal === '' || !pendingLinkBarcode) return alert('Choose a line and colour first.');
+      const shadeIdx = Number(rawVal);
+      const shade = SHADES[shadeIdx];
+      const code = pendingLinkBarcode;
+      const targetTab = pendingLinkContext || 'scan';
+      const btn = document.getElementById('saveBarcodeLinkBtn');
+      btn.disabled = true;
+      try {
+        barcodeMap[code] = shadeIdx;
+        localStorage.setItem('colorbook_barcode_map', JSON.stringify(barcodeMap));
+        await saveBarcodeLinkToDb(code, shade);
+
+        document.getElementById('linkBarcodeModal').classList.remove('open');
+        pendingLinkBarcode = null;
+        showRecognizedCardForTab(shade, code, targetTab);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('closeLinkBarcodeBtn').addEventListener('click', () => {
+      document.getElementById('linkBarcodeModal').classList.remove('open');
+      pendingLinkBarcode = null;
+      scannedBarcodeValue = null;
+    });
+
+    document.getElementById('relinkScanBarcodeBtn').addEventListener('click', () => {
+      if (!scannedBarcodeValue) return;
+      document.getElementById('scanColorCard').classList.add('hidden');
+      openLinkBarcodePopup(scannedBarcodeValue, 'scan');
+    });
+
+    document.getElementById('relinkBulkBarcodeBtn').addEventListener('click', () => {
+      if (!scannedBarcodeValue) return;
+      document.getElementById('bulkColorCard').classList.add('hidden');
+      openLinkBarcodePopup(scannedBarcodeValue, 'bulk');
+    });
+
+    document.getElementById('dismissScanCardBtn').addEventListener('click', () => {
+      scannedBarcodeValue = null;
+      scannedShadeForSingle = null;
+      document.getElementById('scanColorCard').classList.add('hidden');
+      document.getElementById('scanWaitingHint').classList.remove('hidden');
+    });
+
     function switchStockManagerTab(tab) {
+      activeSmTab = tab;
+      scannedBarcodeValue = null;
+      document.getElementById('scanColorCard').classList.add('hidden');
+      document.getElementById('bulkColorCard').classList.add('hidden');
+      document.getElementById('scanWaitingHint').classList.remove('hidden');
+
       ['scan', 'bulk', 'used'].forEach(t => {
         document.getElementById(`smTab${t[0].toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tab);
       });
+      document.getElementById('stockScannerWrapper').classList.toggle('hidden', tab === 'used');
+
       document.querySelectorAll('.sm-tab-btn').forEach(b => {
         b.className = b.dataset.smTab === tab
           ? 'sm-tab-btn py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950'
           : 'sm-tab-btn py-1.5 rounded-xl text-xs font-semibold text-zinc-400';
       });
-      if (tab === 'scan') startStockScanner();
+      if (tab === 'scan' || tab === 'bulk') startStockScanner();
       else pauseStockScanner();
     }
 
     document.getElementById('openStockManagerBtn').addEventListener('click', () => openStockManager('scan'));
     document.getElementById('closeStockManagerBtn').addEventListener('click', closeStockManager);
     document.querySelectorAll('.sm-tab-btn').forEach(b => b.addEventListener('click', () => switchStockManagerTab(b.dataset.smTab)));
-
-    function hideScanPopup() {
-      scannedBarcodeValue = null;
-      document.getElementById('scanLineSelect').value = '';
-      populateShadeSelect(document.getElementById('scanShadeSelect'), 'Choose colour...', null);
-      document.getElementById('scanResultPopup').classList.add('hidden');
-    }
-
-    function showScanPopup(code) {
-      scannedBarcodeValue = code;
-      const popup = document.getElementById('scanResultPopup');
-      document.getElementById('scannedBarcodeDisplay').textContent = code;
-
-      const directIdx = SHADES.findIndex(s => s.code === code);
-      const mappedIdx = directIdx >= 0 ? directIdx : barcodeMap[code];
-      if (mappedIdx !== undefined && SHADES[mappedIdx]) {
-        const s = SHADES[mappedIdx];
-        document.getElementById('scanLineSelect').value = s.line;
-        populateShadeSelect(document.getElementById('scanShadeSelect'), 'Choose colour...', s.line);
-        document.getElementById('scanShadeSelect').value = String(mappedIdx);
-      } else {
-        document.getElementById('scanLineSelect').value = '';
-        populateShadeSelect(document.getElementById('scanShadeSelect'), 'Choose colour...', null);
-      }
-
-      popup.classList.remove('hidden');
-      popup.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      playScanBeep();
-    }
-
-    document.getElementById('resetScanBtn').addEventListener('click', hideScanPopup);
 
     async function startStockScanner() {
       if (!stockQrScanner) stockQrScanner = new Html5Qrcode('stockReader');
@@ -919,11 +1215,7 @@
         await stockQrScanner.start(
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 240, height: 110 } },
-          (decoded) => {
-            const code = decoded.trim();
-            if (!code || code === scannedBarcodeValue) return;
-            showScanPopup(code);
-          }
+          (decoded) => handleBarcodeScanned(decoded.trim())
         );
         stockScannerActive = true;
       } catch (err) {
@@ -940,38 +1232,57 @@
     }
 
     document.getElementById('confirmScanAddBtn').addEventListener('click', async () => {
-      const rawVal = document.getElementById('scanShadeSelect').value;
-      if (rawVal === '') return alert('Choose a colour first.');
-      const shadeIdx = Number(rawVal);
-      const shade = SHADES[shadeIdx];
+      if (!scannedShadeForSingle) return;
+      const shade = scannedShadeForSingle;
       const btn = document.getElementById('confirmScanAddBtn');
       btn.disabled = true;
       try {
-        if (scannedBarcodeValue) {
-          barcodeMap[scannedBarcodeValue] = shadeIdx;
-          localStorage.setItem('colorbook_barcode_map', JSON.stringify(barcodeMap));
-        }
         const ok = await addGramsToShade(shade, 80);
         if (!ok) return;
         const toast = document.getElementById('stockScanToast');
         toast.textContent = `Added +1 tube (80g) · ${shade.name}`;
         toast.classList.remove('hidden');
-        hideScanPopup();
+        scannedShadeForSingle = null;
+        scannedBarcodeValue = null;
+        document.getElementById('scanColorCard').classList.add('hidden');
+        document.getElementById('scanWaitingHint').classList.remove('hidden');
       } finally {
         btn.disabled = false;
       }
     });
 
-    // Bulk Add Queue
-    document.getElementById('addToBulkQueueBtn').addEventListener('click', () => {
-      const rawVal = document.getElementById('bulkShadeSelect').value;
-      const qty = Math.max(1, Number(document.getElementById('bulkTubesQtyInput').value) || 1);
-      if (rawVal === '') return alert('Choose a colour first.');
-      const shade = SHADES[Number(rawVal)];
+    // Bulk Scan Qty Stepper & Queue
+    document.getElementById('bulkQtyMinusBtn').addEventListener('click', () => {
+      const inp = document.getElementById('bulkScanQtyInput');
+      inp.value = Math.max(1, (Number(inp.value) || 1) - 1);
+    });
+
+    document.getElementById('bulkQtyPlusBtn').addEventListener('click', () => {
+      const inp = document.getElementById('bulkScanQtyInput');
+      inp.value = Math.max(1, (Number(inp.value) || 1) + 1);
+    });
+
+    function pushBulkItem(shade, qty) {
       const existing = bulkQueue.find(b => b.shade.code === shade.code);
       if (existing) existing.qty += qty;
       else bulkQueue.push({ shade, qty });
       renderBulkQueue();
+    }
+
+    document.getElementById('confirmBulkScanAddBtn').addEventListener('click', () => {
+      if (!scannedShadeForBulk) return;
+      const qty = Math.max(1, Number(document.getElementById('bulkScanQtyInput').value) || 1);
+      pushBulkItem(scannedShadeForBulk, qty);
+      scannedShadeForBulk = null;
+      scannedBarcodeValue = null;
+      document.getElementById('bulkColorCard').classList.add('hidden');
+    });
+
+    document.getElementById('addToBulkQueueBtn').addEventListener('click', () => {
+      const rawVal = document.getElementById('bulkShadeSelect').value;
+      const qty = Math.max(1, Number(document.getElementById('bulkTubesQtyInput').value) || 1);
+      if (rawVal === '') return alert('Choose a colour first.');
+      pushBulkItem(SHADES[Number(rawVal)], qty);
     });
 
     function renderBulkQueue() {
@@ -1075,10 +1386,10 @@
               user_id: currentUser.id,
               item_code: shade.code,
               line: shade.line,
-              shade_group: shade.group,
+              shade_group: shade.group || 'Stock',
               shade_name: shade.name,
               tone: shade.tone,
-              hex: shade.hex,
+              hex: shade.hex || '#71717a',
               tubes_ordered: Math.ceil(grams / 80),
               remaining_grams: grams,
               updated_at: new Date().toISOString()
@@ -1326,7 +1637,7 @@
       }
       await visitQrScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 100 } }, (txt) => {
         const code = txt.trim();
-        const shade = SHADES.find(s => s.code === code) || (barcodeMap[code] !== undefined ? SHADES[barcodeMap[code]] : null);
+        const shade = resolveShadeFromBarcode(code);
         if (shade) {
           playScanBeep();
           addShadeToMixer(shade, 30, '6%');
@@ -1382,12 +1693,45 @@
 
     document.getElementById('deleteClientBtn').addEventListener('click', async () => {
       if (!selectedClientId || !confirm('Delete this client and their formula history?')) return;
-      const { error } = await withTimeout(
-        supabase.from('clients').delete().eq('id', selectedClientId)
-      );
-      if (error) return alert('Failed to delete client: ' + error.message);
-      document.getElementById('mobileBackToClientsBtn').click();
-      await loadClients();
+      const deletedId = selectedClientId;
+      const btn = document.getElementById('deleteClientBtn');
+      btn.disabled = true;
+      try {
+        const { data, error } = await withTimeout(
+          supabase
+            .from('clients')
+            .delete()
+            .eq('id', deletedId)
+            .select('id')
+        );
+        if (error) {
+          alert('Failed to delete client: ' + error.message);
+          return;
+        }
+        if (!data || data.length === 0) {
+          alert('Client was not deleted. Refreshing list...');
+          await loadClients();
+          return;
+        }
+
+        clients = clients.filter(c => c.id !== deletedId);
+        selectedClientId = null;
+        document.getElementById('detailClientName').textContent = '';
+        document.getElementById('detailClientNotes').textContent = '';
+        document.getElementById('detailClientNotes').classList.add('hidden');
+        document.getElementById('visitsList').innerHTML = '';
+        document.getElementById('clientDetailPanel').classList.add('hidden');
+        document.getElementById('noClientSelected').classList.remove('hidden');
+
+        document.getElementById('clientDetailColumn').classList.add('hidden');
+        document.getElementById('clientDetailColumn').classList.remove('flex');
+        document.getElementById('clientListColumn').classList.remove('hidden');
+        renderClientList();
+      } catch (err) {
+        alert('Failed to delete client: ' + (err?.message || err));
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById('openNewVisitBtn').addEventListener('click', () => {
