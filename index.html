@@ -24,6 +24,8 @@
     }
     .app-scroll {
       overflow-y: auto;
+      overflow-x: hidden;
+      min-width: 0;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
     }
@@ -190,33 +192,33 @@
   <!-- MODAL: ADD / ADJUST STOCK (SCAN, BULK ADD, USED / WEIGH)  -->
   <!-- ========================================================= -->
   <div id="stockManagerModal" class="modal-backdrop items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-lg p-5 max-h-[90vh] flex flex-col gap-3.5">
-      <div class="flex items-center justify-between shrink-0">
+    <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-lg min-w-0 p-5 max-h-[90vh] flex flex-col gap-3.5">
+      <div class="flex items-center justify-between shrink-0 min-w-0">
         <h3 class="text-base font-semibold">Stock Manager</h3>
         <button id="closeStockManagerBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
 
-      <div class="grid grid-cols-3 gap-1 bg-zinc-950 border border-zinc-800 rounded-2xl p-1 shrink-0">
+      <div class="grid grid-cols-3 gap-1 bg-zinc-950 border border-zinc-800 rounded-2xl p-1 shrink-0 min-w-0">
         <button data-sm-tab="scan" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950">Scan</button>
         <button data-sm-tab="bulk" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold text-zinc-400">Bulk Add</button>
         <button data-sm-tab="used" class="sm-tab-btn py-1.5 rounded-xl text-xs font-semibold text-zinc-400">Used</button>
       </div>
 
-      <div class="app-scroll flex-1 space-y-3 pr-0.5">
+      <div class="app-scroll flex-1 min-w-0 space-y-3 pr-0.5">
         <!-- TAB 1: SCAN BARCODE -> PICK LINE & COLOUR -> ADD -->
-        <div id="smTabScan" class="space-y-3">
+        <div id="smTabScan" class="space-y-3 min-w-0">
           <div id="stockScanToast" class="hidden bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs rounded-xl px-3 py-2 font-medium"></div>
           <div id="stockReader" class="rounded-2xl overflow-hidden border border-zinc-800 bg-black min-h-[190px]"></div>
 
-          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5 text-xs">
-            <div class="flex items-center justify-between">
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5 text-xs min-w-0">
+            <div class="flex items-center justify-between gap-2 min-w-0">
               <span class="text-zinc-400">Scanned Barcode</span>
-              <span id="scannedBarcodeDisplay" class="font-mono font-semibold text-amber-300">Waiting for scan...</span>
+              <span id="scannedBarcodeDisplay" class="font-mono font-semibold text-amber-300 truncate">Waiting for scan...</span>
             </div>
 
-            <div>
+            <div class="min-w-0">
               <label class="block text-[11px] text-zinc-400 mb-1">1. Line</label>
-              <select id="scanLineSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+              <select id="scanLineSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
                 <option value="">Choose line...</option>
                 <option value="fashion">Primience (Fashion &amp; Control)</option>
                 <option value="enrich">Primience Enrich (Grey)</option>
@@ -224,9 +226,9 @@
               </select>
             </div>
 
-            <div>
+            <div class="min-w-0">
               <label class="block text-[11px] text-zinc-400 mb-1">2. Colour / Shade</label>
-              <select id="scanShadeSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+              <select id="scanShadeSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
                 <option value="">Choose colour...</option>
               </select>
             </div>
@@ -239,37 +241,37 @@
         </div>
 
         <!-- TAB 2: BULK ADD (LINE -> COLOUR -> TUBES) -->
-        <div id="smTabBulk" class="hidden space-y-3 text-xs">
-          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
+        <div id="smTabBulk" class="hidden space-y-3 text-xs min-w-0">
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5 min-w-0">
             <div class="font-semibold text-zinc-200">Bulk Add Tubes</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 min-w-0">
+              <div class="min-w-0">
                 <label class="block text-[11px] text-zinc-400 mb-1">Line</label>
-                <select id="bulkLineSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <select id="bulkLineSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
                   <option value="">Choose line...</option>
                   <option value="fashion">Primience (Fashion &amp; Control)</option>
                   <option value="enrich">Primience Enrich (Grey)</option>
                   <option value="ultist">ULTIST</option>
                 </select>
               </div>
-              <div>
+              <div class="min-w-0">
                 <label class="block text-[11px] text-zinc-400 mb-1">Colour / Shade</label>
-                <select id="bulkShadeSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <select id="bulkShadeSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
                   <option value="">Choose colour...</option>
                 </select>
               </div>
             </div>
 
-            <div class="flex gap-2">
+            <div class="flex gap-2 min-w-0">
               <input id="bulkTubesQtyInput" type="number" min="1" value="1" placeholder="Tubes"
-                class="w-24 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-center text-white select-text" />
+                class="w-24 shrink-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-center text-white select-text" />
               <button type="button" id="addToBulkQueueBtn"
-                class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-semibold py-2 rounded-xl border border-zinc-700">
+                class="flex-1 min-w-0 bg-zinc-800 hover:bg-zinc-700 text-white font-semibold py-2 rounded-xl border border-zinc-700">
                 Add to List
               </button>
             </div>
 
-            <div id="bulkQueueList" class="space-y-1.5"></div>
+            <div id="bulkQueueList" class="space-y-1.5 min-w-0"></div>
 
             <button type="button" id="commitBulkQueueBtn"
               class="hidden w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl">
@@ -279,53 +281,53 @@
         </div>
 
         <!-- TAB 3: USED (WEIGH OPENED TUBE / SET REMAINING GRAMS) -->
-        <div id="smTabUsed" class="hidden space-y-3 text-xs">
-          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2">
+        <div id="smTabUsed" class="hidden space-y-3 text-xs min-w-0">
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2 min-w-0">
             <div class="font-semibold text-zinc-200">Tube Tare Setup (Net = 80g)</div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
+            <div class="grid grid-cols-2 gap-2 min-w-0">
+              <div class="min-w-0">
                 <label class="block text-[11px] text-zinc-400 mb-1">Sealed Full Tube (g)</label>
                 <input id="sealedTubeWeightInput" type="number" step="0.1" placeholder="e.g. 98.0"
-                  class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white select-text" />
+                  class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white select-text" />
               </div>
-              <div>
+              <div class="min-w-0">
                 <label class="block text-[11px] text-zinc-400 mb-1">Empty Tube Tare (g)</label>
                 <input id="emptyTareWeightInput" type="number" step="0.1" value="18.0"
-                  class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-emerald-300 font-semibold select-text" />
+                  class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-emerald-300 font-semibold select-text" />
               </div>
             </div>
           </div>
 
-          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5 min-w-0">
             <div class="font-semibold text-zinc-200">Record Used / Remaining Stock</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 min-w-0">
+              <div class="min-w-0">
                 <label class="block text-[11px] text-zinc-400 mb-1">Line</label>
-                <select id="usedLineSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <select id="usedLineSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
                   <option value="">Choose line...</option>
                   <option value="fashion">Primience (Fashion &amp; Control)</option>
                   <option value="enrich">Primience Enrich (Grey)</option>
                   <option value="ultist">ULTIST</option>
                 </select>
               </div>
-              <div>
+              <div class="min-w-0">
                 <label class="block text-[11px] text-zinc-400 mb-1">Colour / Shade</label>
-                <select id="usedShadeSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <select id="usedShadeSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
                   <option value="">Choose colour...</option>
                 </select>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <div>
+            <div class="grid grid-cols-2 gap-2 min-w-0">
+              <div class="min-w-0">
                 <label class="block text-[11px] text-zinc-400 mb-1">Opened Tube on Scale (g)</label>
                 <input id="weighScaleInput" type="number" step="0.1" placeholder="e.g. 62.5"
-                  class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white select-text" />
+                  class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white select-text" />
               </div>
-              <div>
+              <div class="min-w-0">
                 <label class="block text-[11px] text-zinc-400 mb-1">+ Extra Sealed Tubes</label>
                 <input id="weighExtraTubesInput" type="number" min="0" step="1" value="0"
-                  class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white select-text" />
+                  class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white select-text" />
               </div>
             </div>
 
@@ -348,21 +350,21 @@
   <!-- MODAL: NEW CLIENT (NO PHONE NUMBER)                       -->
   <!-- ========================================================= -->
   <div id="newClientModal" class="modal-backdrop items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-5 space-y-4">
-      <div class="flex items-center justify-between">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md min-w-0 p-5 space-y-4">
+      <div class="flex items-center justify-between min-w-0">
         <h3 class="text-base font-semibold">New Client</h3>
         <button id="closeNewClientBtn" class="text-zinc-400 hover:text-white text-sm">✕</button>
       </div>
-      <form id="newClientForm" class="space-y-3">
-        <div>
+      <form id="newClientForm" class="space-y-3 min-w-0">
+        <div class="min-w-0">
           <label class="block text-xs text-zinc-400 mb-1">Client Name *</label>
           <input id="clientNameInput" type="text" required placeholder="e.g. Sarah Tan"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white select-text" />
+            class="w-full min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white select-text" />
         </div>
-        <div>
+        <div class="min-w-0">
           <label class="block text-xs text-zinc-400 mb-1">Hair / Colour Notes</label>
           <textarea id="clientNotesInput" rows="2" placeholder="Fine hair, sensitive scalp, grey coverage..."
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white select-text"></textarea>
+            class="w-full min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white select-text"></textarea>
         </div>
         <button type="submit" class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl py-2.5 text-sm">
           Save Client
@@ -376,99 +378,101 @@
   <!-- BEFORE/AFTER + EXTRA PHOTOS, 3 SHADE DROPDOWNS)           -->
   <!-- ========================================================= -->
   <div id="newVisitModal" class="modal-backdrop items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-2xl p-5 max-h-[92vh] flex flex-col gap-3">
-      <div class="flex items-center justify-between shrink-0">
+    <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-2xl min-w-0 p-5 max-h-[92vh] flex flex-col gap-3">
+      <div class="flex items-center justify-between shrink-0 min-w-0">
         <h3 class="text-base font-semibold">Log Formula</h3>
         <button id="closeNewVisitBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
 
-      <form id="newVisitForm" class="app-scroll flex-1 space-y-3.5 pr-0.5">
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          <div>
+      <form id="newVisitForm" class="app-scroll flex-1 min-w-0 space-y-3.5 pr-0.5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 min-w-0">
+          <div class="min-w-0">
             <label class="block text-xs text-zinc-400 mb-1">Date</label>
             <input id="visitDateInput" type="date" required
-              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+              class="w-full min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block text-xs text-zinc-400 mb-1">Time</label>
             <input id="visitTimeInput" type="time" required
-              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+              class="w-full min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
           </div>
-          <div class="col-span-2 sm:col-span-1">
+          <div class="col-span-2 sm:col-span-1 min-w-0">
             <label class="block text-xs text-zinc-400 mb-1">Service / Zone</label>
             <input id="visitServiceInput" type="text" placeholder="Full Head / Root Melt"
-              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white select-text" />
+              class="w-full min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white select-text" />
           </div>
         </div>
 
-        <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-zinc-200">Add Shade to Bowl</span>
+        <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3 space-y-2.5 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <span class="text-xs font-semibold text-zinc-200 truncate">Add Shade to Bowl</span>
             <button type="button" id="openVisitScannerBtn"
-              class="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-100 px-2.5 py-1 rounded-xl border border-zinc-700">
+              class="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-100 px-2.5 py-1 rounded-xl border border-zinc-700 shrink-0">
               Scan Tube
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <select id="primienceFashionSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
-            <select id="primienceEnrichSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
-            <select id="ultistSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 min-w-0">
+            <select id="primienceFashionSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
+            <select id="primienceEnrichSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
+            <select id="ultistSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
           </div>
 
-          <div id="visitScannerBox" class="hidden space-y-2">
+          <div id="visitScannerBox" class="hidden space-y-2 min-w-0">
             <div id="visitReader" class="rounded-xl overflow-hidden border border-zinc-800"></div>
             <button type="button" id="closeVisitScannerBtn" class="w-full text-xs text-zinc-400 py-1">Close Camera</button>
           </div>
 
-          <div id="mixerBowlList" class="space-y-2"></div>
+          <div id="mixerBowlList" class="space-y-2 min-w-0"></div>
 
-          <div class="pt-2 border-t border-zinc-800 space-y-2">
+          <div class="pt-2 border-t border-zinc-800 space-y-2 min-w-0">
             <div class="flex items-center justify-between text-xs">
               <span class="text-zinc-400">Dye : Developer Ratio</span>
               <span id="ratioDisplayLabel" class="font-semibold">1 : 1</span>
             </div>
             <input id="ratioSlider" type="range" min="1" max="2" step="0.5" value="1" class="w-full" />
-            <div class="flex items-center justify-between text-xs bg-zinc-900 rounded-xl px-3 py-2 border border-zinc-800">
+            <div class="flex items-center justify-between gap-2 text-xs bg-zinc-900 rounded-xl px-3 py-2 border border-zinc-800">
               <span>Dye: <strong id="totalDyeGrams">0g</strong></span>
               <span>Dev: <strong id="totalDevGrams">0g</strong></span>
               <span>Total: <strong id="totalBowlGrams" class="text-emerald-400">0g</strong></span>
             </div>
           </div>
 
-          <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-            <input id="deductStockCheckbox" type="checkbox" checked class="rounded bg-zinc-900 border-zinc-700" />
-            <span>Deduct used grams from Stock Tracking</span>
+          <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer min-w-0">
+            <input id="deductStockCheckbox" type="checkbox" checked class="rounded bg-zinc-900 border-zinc-700 shrink-0" />
+            <span class="truncate">Deduct used grams from Stock Tracking</span>
           </label>
         </div>
 
-        <div>
+        <div class="min-w-0">
           <label class="block text-xs text-zinc-400 mb-1">Formula Summary</label>
           <textarea id="visitFormulaInput" rows="2" required placeholder="Formula summary..."
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white select-text"></textarea>
+            class="w-full min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white select-text"></textarea>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Before Photo</label>
+        <!-- Before & After Side-by-Side Outlined Cards -->
+        <div class="grid grid-cols-2 gap-2.5 min-w-0">
+          <div class="min-w-0 bg-zinc-950/80 border border-zinc-700/80 rounded-2xl p-3 flex flex-col justify-between gap-2">
+            <label for="visitBeforePhotoInput" class="block text-xs font-medium text-zinc-300">Before Photo</label>
             <input id="visitBeforePhotoInput" type="file" accept="image/*"
-              class="w-full text-xs text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
+              class="w-full min-w-0 text-[11px] text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
           </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">After Photo</label>
+          <div class="min-w-0 bg-zinc-950/80 border border-zinc-700/80 rounded-2xl p-3 flex flex-col justify-between gap-2">
+            <label for="visitAfterPhotoInput" class="block text-xs font-medium text-zinc-300">After Photo</label>
             <input id="visitAfterPhotoInput" type="file" accept="image/*"
-              class="w-full text-xs text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
+              class="w-full min-w-0 text-[11px] text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Extra Photos</label>
+        <!-- Extra Photos Full-Width Outlined Card Underneath -->
+        <div class="min-w-0 bg-zinc-950/80 border border-zinc-700/80 rounded-2xl p-3 space-y-2">
+          <label for="visitExtraPhotosInput" class="block text-xs font-medium text-zinc-300">Extra Photos</label>
           <input id="visitExtraPhotosInput" type="file" accept="image/*" multiple
-            class="w-full text-xs text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
+            class="w-full min-w-0 text-xs text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
         </div>
 
         <button type="submit" id="saveVisitBtn"
-          class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl py-2.5 text-sm">
+          class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl py-2.5 text-sm shrink-0">
           Save Formula
         </button>
       </form>
