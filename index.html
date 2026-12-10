@@ -21,6 +21,18 @@
       color: #fafafa;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
     }
+    .safe-top {
+      padding-top: max(0.75rem, calc(env(safe-area-inset-top) + 0.5rem));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.75rem, calc(env(safe-area-inset-bottom) + 0.5rem));
+    }
+    .safe-modal-pad {
+      padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.75rem));
+      padding-bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
     .app-scroll {
       overflow-y: auto;
       overflow-x: hidden;
@@ -46,7 +58,7 @@
 <body class="bg-zinc-950 text-zinc-100 select-none">
 
   <!-- AUTH SCREEN -->
-  <div id="authView" class="w-full h-full flex items-center justify-center p-4">
+  <div id="authView" class="w-full h-full flex items-center justify-center safe-modal-pad">
     <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-5">
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-950 font-bold text-lg mb-1">N9</div>
@@ -76,8 +88,8 @@
 
   <!-- MAIN APP SHELL -->
   <div id="appView" class="hidden w-full h-full flex flex-col">
-    <!-- Top Bar -->
-    <header class="shrink-0 bg-zinc-950/95 border-b border-zinc-800/80 px-3 py-2.5">
+    <!-- Top Bar (Safe-area aware for iPadOS PWA status bar) -->
+    <header class="shrink-0 bg-zinc-950/95 border-b border-zinc-800/80 safe-top px-3 pb-2.5">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 shrink-0">
           <div class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-950 font-bold text-xs flex items-center justify-center">N9</div>
@@ -104,7 +116,7 @@
     </header>
 
     <!-- PAGE 1: COLOUR LOG -->
-    <main id="pageColourLog" class="flex-1 min-h-0 max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12">
+    <main id="pageColourLog" class="flex-1 min-h-0 max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 safe-bottom">
       <section id="clientListColumn" class="lg:col-span-4 h-full flex flex-col border-r border-zinc-800/60 p-3 gap-2.5 min-h-0">
         <div class="flex items-center gap-2 shrink-0">
           <input id="clientSearch" type="search" placeholder="Search client..."
@@ -151,7 +163,7 @@
     </main>
 
     <!-- PAGE 2: STOCK TRACKING -->
-    <main id="pageStockTracking" class="hidden flex-1 min-h-0 max-w-5xl w-full mx-auto flex flex-col p-3 gap-2.5">
+    <main id="pageStockTracking" class="hidden flex-1 min-h-0 max-w-5xl w-full mx-auto flex flex-col p-3 gap-2.5 safe-bottom">
       <div class="shrink-0 flex items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-2xl p-3">
         <div class="flex items-center gap-4">
           <div>
@@ -187,14 +199,14 @@
       <div id="stockListContainer" class="app-scroll flex-1 space-y-1.5 pr-0.5"></div>
     </main>
   </div>
-    <!-- ========================================================= -->
+  <!-- ========================================================= -->
   <!-- MODAL: ADD / ADJUST STOCK (SCAN, BULK ADD, USED / WEIGH)  -->
   <!-- ========================================================= -->
-  <div id="stockManagerModal" class="modal-backdrop items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-lg min-w-0 p-5 max-h-[90vh] flex flex-col gap-3.5">
+  <div id="stockManagerModal" class="modal-backdrop items-end sm:items-center justify-center safe-modal-pad">
+    <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-lg min-w-0 p-5 max-h-[88dvh] flex flex-col gap-3.5">
       <div class="flex items-center justify-between shrink-0 min-w-0">
         <h3 class="text-base font-semibold">Stock Manager</h3>
-        <button type="button" id="closeStockManagerBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
+        <button type="button" id="closeStockManagerBtn" class="text-zinc-400 hover:text-white text-sm px-2.5 py-1.5 rounded-lg bg-zinc-800/70">✕</button>
       </div>
 
       <div class="grid grid-cols-3 gap-1 bg-zinc-950 border border-zinc-800 rounded-2xl p-1 shrink-0 min-w-0">
@@ -348,11 +360,11 @@
   <!-- ========================================================= -->
   <!-- MODAL: NEW CLIENT (NO PHONE NUMBER)                       -->
   <!-- ========================================================= -->
-  <div id="newClientModal" class="modal-backdrop items-center justify-center p-4">
+  <div id="newClientModal" class="modal-backdrop items-center justify-center safe-modal-pad">
     <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md min-w-0 p-5 space-y-4">
       <div class="flex items-center justify-between min-w-0">
         <h3 class="text-base font-semibold">New Client</h3>
-        <button type="button" id="closeNewClientBtn" class="text-zinc-400 hover:text-white text-sm">✕</button>
+        <button type="button" id="closeNewClientBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
       <form id="newClientForm" class="space-y-3 min-w-0">
         <div class="min-w-0">
@@ -376,11 +388,11 @@
   <!-- MODAL: LOG FORMULA (DATE + TIME, SERVICE BELOW,           -->
   <!-- BEFORE/AFTER + EXTRA PHOTOS, 3 SHADE DROPDOWNS)           -->
   <!-- ========================================================= -->
-  <div id="newVisitModal" class="modal-backdrop items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-2xl min-w-0 p-5 max-h-[92vh] flex flex-col gap-3">
+  <div id="newVisitModal" class="modal-backdrop items-end sm:items-center justify-center safe-modal-pad">
+    <div class="bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl w-full max-w-2xl min-w-0 p-5 max-h-[88dvh] flex flex-col gap-3">
       <div class="flex items-center justify-between shrink-0 min-w-0">
         <h3 class="text-base font-semibold">Log Formula</h3>
-        <button type="button" id="closeNewVisitBtn" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
+        <button type="button" id="closeNewVisitBtn" class="text-zinc-400 hover:text-white text-sm px-2.5 py-1.5 rounded-lg bg-zinc-800/70">✕</button>
       </div>
 
       <form id="newVisitForm" class="app-scroll flex-1 min-w-0 space-y-3.5 pr-0.5">
@@ -481,16 +493,16 @@
   </div>
 
   <!-- LIGHTBOX FOR BEFORE / AFTER / EXTRA PHOTOS -->
-  <div id="photoLightbox" class="modal-backdrop items-center justify-center p-4" style="z-index: 60;">
+  <div id="photoLightbox" class="modal-backdrop items-center justify-center safe-modal-pad" style="z-index: 60;">
     <div class="relative max-w-3xl w-full bg-zinc-950 border border-zinc-800 rounded-3xl p-3 space-y-2">
       <div class="flex items-center justify-between px-1">
         <span id="lightboxCaption" class="text-xs font-medium text-zinc-300">Photo Preview</span>
         <button type="button" id="closeLightboxBtn" class="text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800">Close ✕</button>
       </div>
-      <img id="lightboxImg" src="" alt="Preview" class="w-full max-h-[78vh] object-contain rounded-2xl bg-black" />
+      <img id="lightboxImg" src="" alt="Preview" class="w-full max-h-[75dvh] object-contain rounded-2xl bg-black" />
     </div>
   </div>
-    <script type="module">
+  <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
     const SUPABASE_URL = 'https://zaktvtmxdinsglkqxavi.supabase.co';
@@ -555,6 +567,7 @@
       { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008166', name: 'PME UT TG/11', tone: 'Taupe Greige · Lv 11', hex: '#b5aca4' },
       { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008152', name: 'PME UT TG/13', tone: 'Taupe Greige · Lv 13', hex: '#d4ccc4' },
       { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93527', name: 'PME UT CG/7', tone: 'Charcoal Gray · Lv 7', hex: '#4d5054' },
+      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '3008108', name: 'PME UT CG/7 (NEW)', tone: 'Charcoal Gray · Lv 7 (New)', hex: '#55585d' },
       { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '3008149', name: 'PME UT CG/9', tone: 'Charcoal Gray · Lv 9', hex: '#73777c' },
       { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93526', name: 'PME UT CG/11', tone: 'Charcoal Gray · Lv 11', hex: '#9fa4aa' },
       { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93525', name: 'PME UT CG/13', tone: 'Charcoal Gray · Lv 13', hex: '#c5c9ce' },
@@ -727,9 +740,11 @@
 
     // STOCK TRACKING
     async function loadStock() {
-      const { data, error } = await supabase.from('dye_stock').select('*').order('line').order('shade_name');
+      const { data, error } = await withTimeout(
+        supabase.from('dye_stock').select('*').order('line').order('shade_name')
+      );
       if (error) {
-        console.error('loadStock error:', error.message);
+        alert('Failed to load stock: ' + error.message);
         return;
       }
       stockRows = data || [];
@@ -753,7 +768,7 @@
       const filtered = stockRows.filter(r => {
         if (activeStockLine !== 'all' && r.line !== activeStockLine) return false;
         if (lowStockOnly && Number(r.remaining_grams) >= 80) return false;
-        if (q && !r.shade_name.toLowerCase().includes(q) && !r.tone.toLowerCase().includes(q)) return false;
+        if (q && !r.shade_name.toLowerCase().includes(q) && !r.tone.toLowerCase().includes(q) && !String(r.item_code || '').toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -771,11 +786,11 @@
         return `
           <div class="bg-zinc-900 border ${isLow ? 'border-amber-500/30' : 'border-zinc-800/90'} rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-4 h-4 rounded-full border border-white/20 shrink-0" style="background:${r.hex}"></span>
+              <span class="w-4 h-4 rounded-full border border-white/20 shrink-0" style="background:${escapeHtml(r.hex)}"></span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="text-xs font-semibold text-zinc-100 truncate">${escapeHtml(r.shade_name)}</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${lineTag[r.line] || r.line}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${lineTag[r.line] || escapeHtml(r.line)}</span>
                 </div>
                 <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(r.tone)}</div>
               </div>
@@ -854,7 +869,8 @@
             scannedBarcodeValue = code;
             document.getElementById('scannedBarcodeDisplay').textContent = code;
 
-            const mappedIdx = barcodeMap[code];
+            const directIdx = SHADES.findIndex(s => s.code === code);
+            const mappedIdx = directIdx >= 0 ? directIdx : barcodeMap[code];
             if (mappedIdx !== undefined && SHADES[mappedIdx]) {
               const s = SHADES[mappedIdx];
               document.getElementById('scanLineSelect').value = s.line;
@@ -919,7 +935,7 @@
       document.getElementById('commitBulkQueueBtn').classList.toggle('hidden', bulkQueue.length === 0);
       list.innerHTML = bulkQueue.map((b, i) => `
         <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs">
-          <span>${b.shade.name} <strong class="text-emerald-400">+${b.qty} tubes (${b.qty * 80}g)</strong></span>
+          <span>${escapeHtml(b.shade.name)} <strong class="text-emerald-400">+${b.qty} tubes (${b.qty * 80}g)</strong></span>
           <button type="button" data-bulk-del="${i}" class="text-zinc-500 hover:text-rose-400">✕</button>
         </div>
       `).join('');
@@ -1061,7 +1077,13 @@
 
     // COLOUR LOG
     async function loadClients() {
-      const { data } = await supabase.from('clients').select('*').order('created_at', { ascending: false });
+      const { data, error } = await withTimeout(
+        supabase.from('clients').select('*').order('created_at', { ascending: false })
+      );
+      if (error) {
+        alert('Failed to load clients: ' + error.message);
+        return;
+      }
       clients = data || [];
       renderClientList();
     }
@@ -1075,7 +1097,7 @@
         return;
       }
       el.innerHTML = filtered.map(c => `
-        <button type="button" data-client-id="${c.id}"
+        <button type="button" data-client-id="${escapeHtml(c.id)}"
           class="w-full text-left p-3.5 rounded-2xl border transition ${c.id === selectedClientId ? 'bg-zinc-800 border-zinc-600' : 'bg-zinc-900 border-zinc-800/80 hover:border-zinc-700'}">
           <div class="text-sm font-semibold">${escapeHtml(c.name)}</div>
         </button>
@@ -1114,7 +1136,14 @@
       notesEl.textContent = client.notes || '';
       notesEl.classList.toggle('hidden', !client.notes);
 
-      const { data: visits } = await supabase.from('visits').select('*').eq('client_id', client.id).order('visit_date', { ascending: false });
+      const { data: visits, error } = await withTimeout(
+        supabase.from('visits').select('*').eq('client_id', client.id).order('visit_date', { ascending: false })
+      );
+      if (error) {
+        alert('Failed to load formulas: ' + error.message);
+        return;
+      }
+
       const list = document.getElementById('visitsList');
       if (!visits?.length) {
         list.innerHTML = `<div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-8 text-center text-xs text-zinc-500">No formulas logged yet. Tap + Formula above.</div>`;
@@ -1193,11 +1222,11 @@
         list.innerHTML = mixerItems.map((item, idx) => `
           <div class="flex items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-xl p-2">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0" style="background:${item.shade.hex}"></span>
-              <span class="text-xs font-semibold truncate">${item.shade.name}</span>
+              <span class="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0" style="background:${escapeHtml(item.shade.hex)}"></span>
+              <span class="text-xs font-semibold truncate">${escapeHtml(item.shade.name)}</span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <input type="number" min="1" max="500" value="${item.grams}" data-mix-grams="${idx}"
+              <input type="number" min="1" max="500" value="${Number(item.grams) || 0}" data-mix-grams="${idx}"
                 class="w-14 bg-zinc-950 border border-zinc-700 rounded-lg px-1.5 py-1 text-xs text-right text-white select-text" />
               <span class="text-[11px] text-zinc-400">g</span>
               <select data-mix-dev="${idx}" class="bg-zinc-950 border border-zinc-700 rounded-lg px-1.5 py-1 text-xs text-white">
@@ -1308,7 +1337,10 @@
 
     document.getElementById('deleteClientBtn').addEventListener('click', async () => {
       if (!selectedClientId || !confirm('Delete this client and their formula history?')) return;
-      await supabase.from('clients').delete().eq('id', selectedClientId);
+      const { error } = await withTimeout(
+        supabase.from('clients').delete().eq('id', selectedClientId)
+      );
+      if (error) return alert('Failed to delete client: ' + error.message);
       document.getElementById('mobileBackToClientsBtn').click();
       await loadClients();
     });
