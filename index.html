@@ -1120,10 +1120,22 @@
       }
     });
 
-    // EXPORT & IMPORT CSV (LINE, COLOUR, AMOUNT)
+    // EXPORT & IMPORT CSV (LINE, COLOUR, AMOUNT, BARCODE)
     function csvEscape(val) {
       const s = String(val ?? '');
       return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function findBarcodeForShade(shade) {
+      const dbRow = linkedBarcodeRows.find(r => r.item_code === shade.code);
+      if (dbRow?.barcode) return dbRow.barcode;
+
+      const shadeIdx = SHADES.findIndex(s => s.code === shade.code);
+      if (shadeIdx >= 0) {
+        const mapped = Object.entries(barcodeMap).find(([, idx]) => Number(idx) === shadeIdx);
+        if (mapped) return mapped[0];
+      }
+      return '';
     }
 
     document.getElementById('exportStockBtn').addEventListener('click', () => {
@@ -1131,13 +1143,15 @@
         return alert('No stock to export yet.');
       }
 
-      const header = ['Line', 'Colour', 'Amount'];
+      const header = ['Line', 'Colour', 'Amount', 'Barcode'];
       const lines = [header.map(csvEscape).join(',')];
 
       stockRows.forEach(r => {
         const lineName = LINE_LABELS[r.line] || r.line;
         const grams = Number(r.remaining_grams) || 0;
-        lines.push([lineName, r.shade_name, grams].map(csvEscape).join(','));
+        const shadeObj = SHADES.find(s => s.code === r.item_code) || { code: r.item_code, name: r.shade_name };
+        const barcode = findBarcodeForShade(shadeObj);
+        lines.push([lineName, r.shade_name, grams, barcode].map(csvEscape).join(','));
       });
 
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -1214,7 +1228,9 @@
         if (!parsed.length) return alert('CSV file is empty.');
 
         const firstLower = parsed[0].map(c => c.toLowerCase());
-        const hasHeader = firstLower.some(c => c.includes('line') || c.includes('colour') || c.includes('color') || c.includes('amount'));
+        const hasHeader = firstLower.some(c =>
+          c.includes('line') || c.includes('colour') || c.includes('color') || c.includes('amount') || c.includes('barcode')
+        );
         pendingImportCsvRows = hasHeader ? parsed.slice(1) : parsed;
 
         document.getElementById('importFileNameLabel').textContent = `${file.name} (${pendingImportCsvRows.length} rows)`;
@@ -1267,7 +1283,8 @@
           const rawLine = cols[0] || '';
           const rawColour = cols[1] || '';
           const rawAmount = cols[2] ?? '';
-          if (!rawColour && rawAmount === '') continue;
+          const rawBarcode = String(cols[3] || '').trim();
+          if (!rawColour && rawAmount === '' && !rawBarcode) continue;
 
           const grams = Number(String(rawAmount).replace(/[^0-9.-]/g, ''));
           if (Number.isNaN(grams) || grams < 0) {
@@ -1288,22 +1305,36 @@
           }
 
           const prev = aggregated.get(matchedShade.code);
-          if (prev) prev.grams += grams;
-          else aggregated.set(matchedShade.code, { shade: matchedShade, grams });
+          if (prev) {
+            prev.grams += grams;
+            if (rawBarcode) prev.barcode = rawBarcode;
+          } else {
+            aggregated.set(matchedShade.code, { shade: matchedShade, grams, barcode: rawBarcode });
+          }
         }
 
         let importedCount = 0;
-        for (const { shade, grams } of aggregated.values()) {
+        for (const { shade, grams, barcode } of aggregated.values()) {
           const existing = stockRows.find(r => r.item_code === shade.code);
           const finalGrams = mode === 'add'
             ? Math.max(0, (existing ? Number(existing.remaining_grams) : 0) + grams)
             : Math.max(0, grams);
 
           const ok = await setShadeGrams(shade, finalGrams);
-          if (ok) importedCount++;
+          if (ok) {
+            importedCount++;
+            if (barcode) {
+              const shadeIdx = SHADES.findIndex(s => s.code === shade.code);
+              if (shadeIdx >= 0) {
+                barcodeMap[barcode] = shadeIdx;
+                localStorage.setItem('colorbook_barcode_map', JSON.stringify(barcodeMap));
+              }
+              await saveBarcodeLinkToDb(barcode, shade);
+            }
+          }
         }
 
-        await loadStock();
+        await Promise.all([loadStock(), loadBarcodeLinks()]);
         closeImportStockModal();
         alert(
           `Imported ${importedCount} shade${importedCount === 1 ? '' : 's'}.` +
