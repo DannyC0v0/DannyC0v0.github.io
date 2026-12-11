@@ -164,7 +164,7 @@
 
     <!-- PAGE 2: STOCK TRACKING -->
     <main id="pageStockTracking" class="hidden flex-1 min-h-0 max-w-5xl w-full mx-auto flex flex-col p-3 gap-2.5 safe-bottom">
-      <div class="shrink-0 flex items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-2xl p-3">
+      <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-2xl p-3">
         <div class="flex items-center gap-4">
           <div>
             <div class="text-[10px] uppercase tracking-wider text-zinc-400">In Stock</div>
@@ -177,18 +177,29 @@
           </div>
         </div>
 
-        <button type="button" id="openStockManagerBtn"
-          class="bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs px-3.5 py-2.5 rounded-xl shadow shrink-0">
-          + Add / Adjust Stock
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="exportStockBtn"
+            class="bg-zinc-950 hover:bg-zinc-800 text-zinc-200 font-semibold text-xs px-2.5 py-2.5 rounded-xl border border-zinc-700 shrink-0">
+            Export
+          </button>
+          <button type="button" id="importStockBtn"
+            class="bg-zinc-950 hover:bg-zinc-800 text-zinc-200 font-semibold text-xs px-2.5 py-2.5 rounded-xl border border-zinc-700 shrink-0">
+            Import
+          </button>
+          <input id="importStockFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+          <button type="button" id="openStockManagerBtn"
+            class="bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs px-3.5 py-2.5 rounded-xl shadow shrink-0">
+            + Add / Adjust Stock
+          </button>
+        </div>
       </div>
 
       <div class="shrink-0 space-y-2">
         <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           <button type="button" data-stock-line="all" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 shrink-0">All (<span id="countAll">0</span>)</button>
-          <button type="button" data-stock-line="fashion" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">Primience</button>
-          <button type="button" data-stock-line="enrich" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">Enrich</button>
-          <button type="button" data-stock-line="ultist" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">ULTIST</button>
+          <button type="button" data-stock-line="fashion" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">Primience (pink)</button>
+          <button type="button" data-stock-line="enrich" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">Enrich (purple)</button>
+          <button type="button" data-stock-line="ultist" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">ULTIST (white)</button>
           <button type="button" id="toggleLowStockOnlyBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-amber-300 border border-zinc-800 shrink-0">Low Stock</button>
         </div>
 
@@ -235,7 +246,7 @@
             Point camera at a tube barcode. First scan links it to a shade; next scans pop up the colour card directly.
           </p>
 
-          <!-- RECOGNIZED COLOUR POP-UP CARD (SHOWN ON SUBSEQUENT SCANS OR AFTER LINKING) -->
+          <!-- RECOGNIZED COLOUR POP-UP CARD -->
           <div id="scanColorCard" class="hidden bg-zinc-950 border-2 border-emerald-400/60 rounded-2xl p-3.5 space-y-3 text-xs min-w-0 shadow-xl ring-4 ring-emerald-400/10">
             <div class="flex items-center justify-between gap-2 min-w-0">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -307,9 +318,9 @@
                 <label class="block text-[11px] text-zinc-400 mb-1">Line</label>
                 <select id="bulkLineSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
                   <option value="">Choose line...</option>
-                  <option value="fashion">Primience (Fashion &amp; Control)</option>
-                  <option value="enrich">Primience Enrich (Grey)</option>
-                  <option value="ultist">ULTIST</option>
+                  <option value="fashion">Primience (pink)</option>
+                  <option value="enrich">Enrich (purple)</option>
+                  <option value="ultist">ULTIST (white)</option>
                 </select>
               </div>
               <div class="min-w-0">
@@ -363,9 +374,9 @@
                 <label class="block text-[11px] text-zinc-400 mb-1">Line</label>
                 <select id="usedLineSelect" class="w-full min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
                   <option value="">Choose line...</option>
-                  <option value="fashion">Primience (Fashion &amp; Control)</option>
-                  <option value="enrich">Primience Enrich (Grey)</option>
-                  <option value="ultist">ULTIST</option>
+                  <option value="fashion">Primience (pink)</option>
+                  <option value="enrich">Enrich (purple)</option>
+                  <option value="ultist">ULTIST (white)</option>
                 </select>
               </div>
               <div class="min-w-0">
@@ -428,9 +439,9 @@
           <label class="block text-[11px] text-zinc-400 mb-1">1. Line</label>
           <select id="linkLineSelect" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white">
             <option value="">Choose line...</option>
-            <option value="fashion">Primience (Fashion &amp; Control)</option>
-            <option value="enrich">Primience Enrich (Grey)</option>
-            <option value="ultist">ULTIST</option>
+            <option value="fashion">Primience (pink)</option>
+            <option value="enrich">Enrich (purple)</option>
+            <option value="ultist">ULTIST (white)</option>
           </select>
         </div>
 
@@ -463,6 +474,58 @@
       </div>
 
       <div id="linkedBarcodesList" class="app-scroll flex-1 space-y-2 pr-0.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POPUP MODAL: IMPORT CSV OPTIONS (ADD / OVERWRITE / CLEAR) -->
+  <!-- ========================================================= -->
+  <div id="importStockModal" class="modal-backdrop items-center justify-center safe-modal-pad" style="z-index: 57;">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md min-w-0 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="min-w-0">
+          <h3 class="text-base font-semibold">Import Stock CSV</h3>
+          <p id="importFileNameLabel" class="text-[11px] text-zinc-400 truncate"></p>
+        </div>
+        <button type="button" id="closeImportStockModalBtn" class="text-zinc-400 hover:text-white text-sm px-2.5 py-1.5 rounded-lg bg-zinc-800/70">✕</button>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <label class="flex items-start gap-2.5 bg-zinc-950 border border-zinc-800 rounded-2xl p-3 cursor-pointer">
+          <input type="radio" name="importStockMode" value="add" checked class="mt-0.5 accent-white" />
+          <div>
+            <div class="font-semibold text-white">Add to existing stock</div>
+            <div class="text-[11px] text-zinc-400">Adds the CSV grams on top of your current stock counts.</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-2.5 bg-zinc-950 border border-zinc-800 rounded-2xl p-3 cursor-pointer">
+          <input type="radio" name="importStockMode" value="overwrite" class="mt-0.5 accent-white" />
+          <div>
+            <div class="font-semibold text-white">Overwrite matching shades</div>
+            <div class="text-[11px] text-zinc-400">Replaces grams for shades in this file; keeps other shades as-is.</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-2.5 bg-zinc-950 border border-rose-500/30 rounded-2xl p-3 cursor-pointer">
+          <input type="radio" name="importStockMode" value="clear" class="mt-0.5 accent-rose-400" />
+          <div>
+            <div class="font-semibold text-rose-300">Clear all previous stock &amp; import</div>
+            <div class="text-[11px] text-zinc-400">Wipes your entire current stock list first, then imports this file fresh.</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="flex gap-2 text-xs">
+        <button type="button" id="cancelImportStockBtn"
+          class="px-3.5 py-2.5 rounded-xl border border-zinc-800 text-zinc-400 hover:text-white font-semibold">
+          Cancel
+        </button>
+        <button type="button" id="confirmImportStockBtn"
+          class="flex-1 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold py-2.5 rounded-xl">
+          Run Import
+        </button>
+      </div>
     </div>
   </div>
 
@@ -501,7 +564,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL: NEW CLIENT (NO PHONE NUMBER)                       -->
+  <!-- MODAL: NEW CLIENT                                         -->
   <!-- ========================================================= -->
   <div id="newClientModal" class="modal-backdrop items-center justify-center safe-modal-pad">
     <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md min-w-0 p-5 space-y-4">
@@ -651,96 +714,101 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_PSVqFMJnjehiBaQo-bVW1g_EiU_7Opx';
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const LINE_LABELS = {
+      fashion: 'Primience (pink)',
+      enrich: 'Enrich (purple)',
+      ultist: 'ULTIST (white)'
+    };
+
     const SHADES = [
-      // 1. PRIMIENCE ENRICH (GREY COVERAGE)
-      { line: 'enrich', group: 'Enrich Cool Brown', code: '2945431', name: 'Primience CB 6', tone: 'Cool Brown · Lv 6 (Grey)', hex: '#4b433d' },
-      { line: 'enrich', group: 'Enrich Cool Brown', code: '2945430', name: 'Primience CB 7', tone: 'Cool Brown · Lv 7 (Grey)', hex: '#635850' },
-      { line: 'enrich', group: 'Enrich Cool Brown', code: '2945429', name: 'Primience CB 8', tone: 'Cool Brown · Lv 8 (Grey)', hex: '#7c6f65' },
-      { line: 'enrich', group: 'Enrich Natural Brown', code: '2945422', name: 'Primience NB 6', tone: 'Natural Brown · Lv 6 (Grey)', hex: '#52453b' },
-      { line: 'enrich', group: 'Enrich Natural Brown', code: '2945421', name: 'Primience NB 7', tone: 'Natural Brown · Lv 7 (Grey)', hex: '#6b5a4d' },
-      { line: 'enrich', group: 'Enrich Natural Brown', code: '2945420', name: 'Primience NB 8', tone: 'Natural Brown · Lv 8 (Grey)', hex: '#867262' },
-      { line: 'enrich', group: 'Enrich Warm Brown', code: '2945427', name: 'Primience WB 6', tone: 'Warm Brown · Lv 6 (Grey)', hex: '#5c4638' },
-      { line: 'enrich', group: 'Enrich Warm Brown', code: '2945426', name: 'Primience WB 7', tone: 'Warm Brown · Lv 7 (Grey)', hex: '#775b49' },
-      { line: 'enrich', group: 'Enrich Warm Brown', code: '2945425', name: 'Primience WB 8', tone: 'Warm Brown · Lv 8 (Grey)', hex: '#93735e' },
+      // 1. PRIMIENCE ENRICH / GREY & BROWNS (PURPLE BOXES)
+      { line: 'enrich', group: 'Grey (purple)', code: '2945377', name: 'Primience G 7', tone: 'Grey · Lv 7', hex: '#787b75' },
+      { line: 'enrich', group: 'Grey (purple)', code: '2945376', name: 'Primience G 9', tone: 'Grey · Lv 9', hex: '#969993' },
+      { line: 'enrich', group: 'Grey (purple)', code: '2945375', name: 'Primience G 11', tone: 'Grey · Lv 11', hex: '#b8bbb5' },
+      { line: 'enrich', group: 'Cool Brown (purple)', code: '2945431', name: 'Primience CB 6', tone: 'Cool Brown · Lv 6', hex: '#4a413b' },
+      { line: 'enrich', group: 'Cool Brown (purple)', code: '2945430', name: 'Primience CB 7', tone: 'Cool Brown · Lv 7', hex: '#63574f' },
+      { line: 'enrich', group: 'Cool Brown (purple)', code: '2945429', name: 'Primience CB 8', tone: 'Cool Brown · Lv 8', hex: '#7d6f65' },
+      { line: 'enrich', group: 'Natural Brown (purple)', code: '2945422', name: 'Primience NB 6', tone: 'Natural Brown · Lv 6', hex: '#4f4238' },
+      { line: 'enrich', group: 'Natural Brown (purple)', code: '2945421', name: 'Primience NB 7', tone: 'Natural Brown · Lv 7', hex: '#69584b' },
+      { line: 'enrich', group: 'Natural Brown (purple)', code: '2945420', name: 'Primience NB 8', tone: 'Natural Brown · Lv 8', hex: '#847060' },
+      { line: 'enrich', group: 'Warm Brown (purple)', code: '2945427', name: 'Primience WB 6', tone: 'Warm Brown · Lv 6', hex: '#594436' },
+      { line: 'enrich', group: 'Warm Brown (purple)', code: '2945426', name: 'Primience WB 7', tone: 'Warm Brown · Lv 7', hex: '#755947' },
+      { line: 'enrich', group: 'Warm Brown (purple)', code: '2945425', name: 'Primience WB 8', tone: 'Warm Brown · Lv 8', hex: '#91715c' },
 
-      // 2. PRIMIENCE (FASHION & CONTROL)
-      { line: 'fashion', group: 'Naturals / Beige', code: '2945367', name: 'Primience BE 7', tone: 'Beige · Lv 7', hex: '#7a6855' },
-      { line: 'fashion', group: 'Naturals / Beige', code: '2945365', name: 'Primience BE 11', tone: 'Beige · Lv 11', hex: '#bfa98e' },
-      { line: 'fashion', group: 'Naturals / Beige', code: '2945372', name: 'Primience WBe 7', tone: 'Warm Beige · Lv 7', hex: '#856b52' },
-      { line: 'fashion', group: 'Naturals / Beige', code: '2945371', name: 'Primience WBe 9', tone: 'Warm Beige · Lv 9', hex: '#a6896b' },
-      { line: 'fashion', group: 'Green / Matte', code: '2945377', name: 'Primience G 7', tone: 'Green · Lv 7', hex: '#5f6856' },
-      { line: 'fashion', group: 'Green / Matte', code: '2945376', name: 'Primience G 9', tone: 'Green · Lv 9', hex: '#818c76' },
-      { line: 'fashion', group: 'Green / Matte', code: '2945375', name: 'Primience G 11', tone: 'Green · Lv 11', hex: '#aab59e' },
-      { line: 'fashion', group: 'Green / Matte', code: '2945393', name: 'Primience M 7', tone: 'Matte · Lv 7', hex: '#686958' },
-      { line: 'fashion', group: 'Green / Matte', code: '2945392', name: 'Primience M 9', tone: 'Matte · Lv 9', hex: '#8b8c78' },
-      { line: 'fashion', group: 'Green / Matte', code: '2945391', name: 'Primience M 11', tone: 'Matte · Lv 11', hex: '#b3b49f' },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945410', name: 'Primience V 7', tone: 'Violet · Lv 7', hex: '#5d5066' },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945409', name: 'Primience V 9', tone: 'Violet · Lv 9', hex: '#82728d' },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945408', name: 'Primience V 11', tone: 'Violet · Lv 11', hex: '#ae9eba' },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945400', name: 'Primience PA 11', tone: 'Platinum Ash · Lv 11', hex: '#b6b8be' },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945405', name: 'Primience LA 7', tone: 'Lavender Ash · Lv 7', hex: '#595566' },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945404', name: 'Primience LA 9', tone: 'Lavender Ash · Lv 9', hex: '#7e798e' },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945403', name: 'Primience LA 11', tone: 'Lavender Ash · Lv 11', hex: '#aba6bc' },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945398', name: 'Primience Aq 7', tone: 'Aqua · Lv 7', hex: '#4c5c66' },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945397', name: 'Primience Aq 9', tone: 'Aqua · Lv 9', hex: '#718490' },
-      { line: 'fashion', group: 'Cool / Ash / Violet', code: '2945396', name: 'Primience Aq 11', tone: 'Aqua · Lv 11', hex: '#9fb2be' },
-      { line: 'fashion', group: 'Pink', code: '2945419', name: 'Primience BaP 7', tone: 'Baby Pink · Lv 7', hex: '#7c5860' },
-      { line: 'fashion', group: 'Pink', code: '2945418', name: 'Primience BaP 9', tone: 'Baby Pink · Lv 9', hex: '#a47b84' },
-      { line: 'fashion', group: 'Pink', code: '2945417', name: 'Primience BaP 11', tone: 'Baby Pink · Lv 11', hex: '#cfa6af' },
-      { line: 'fashion', group: 'Clear / Control', code: '2945448', name: 'Primience CL0', tone: 'Clear Diluter · Lv 0', hex: '#e4e4e7' },
-      { line: 'fashion', group: 'Clear / Control', code: '2945444', name: 'Primience C/V', tone: 'Control Violet', hex: '#4e2f63' },
-      { line: 'fashion', group: 'Clear / Control', code: '2945442', name: 'Primience C/BL', tone: 'Control Blue', hex: '#244870' },
-      { line: 'fashion', group: 'Clear / Control', code: '2945440', name: 'Primience C/SM', tone: 'Control Smoke', hex: '#4a4e54' },
-      { line: 'fashion', group: 'Clear / Control', code: '2945443', name: 'Primience C/GR', tone: 'Control Green', hex: '#2f5944' },
+      // 2. PRIMIENCE (PINK BOXES)
+      { line: 'fashion', group: 'Beige (pink)', code: '2945367', name: 'Primience BE 7', tone: 'Beige · Lv 7', hex: '#8c7964' },
+      { line: 'fashion', group: 'Beige (pink)', code: '2945365', name: 'Primience BE 11', tone: 'Beige · Lv 11', hex: '#c8b398' },
+      { line: 'fashion', group: 'Warm Beige (pink)', code: '2945372', name: 'Primience WBe 7', tone: 'Warm Beige · Lv 7', hex: '#8f7459' },
+      { line: 'fashion', group: 'Warm Beige (pink)', code: '2945371', name: 'Primience WBe 9', tone: 'Warm Beige · Lv 9', hex: '#ad9072' },
+      { line: 'fashion', group: 'Matte (pink)', code: '2945393', name: 'Primience M 7', tone: 'Matte · Lv 7', hex: '#6f715d' },
+      { line: 'fashion', group: 'Matte (pink)', code: '2945392', name: 'Primience M 9', tone: 'Matte · Lv 9', hex: '#91937e' },
+      { line: 'fashion', group: 'Matte (pink)', code: '2945391', name: 'Primience M 11', tone: 'Matte · Lv 11', hex: '#b7b9a4' },
+      { line: 'fashion', group: 'Baby Pink (pink)', code: '2945419', name: 'Primience BaP 7', tone: 'Baby Pink · Lv 7', hex: '#876068' },
+      { line: 'fashion', group: 'Baby Pink (pink)', code: '2945418', name: 'Primience BaP 9', tone: 'Baby Pink · Lv 9', hex: '#ad838c' },
+      { line: 'fashion', group: 'Baby Pink (pink)', code: '2945417', name: 'Primience BaP 11', tone: 'Baby Pink · Lv 11', hex: '#d4aab3' },
+      { line: 'fashion', group: 'Aqua (pink)', code: '2945398', name: 'Primience Aq 7', tone: 'Aqua · Lv 7', hex: '#546672' },
+      { line: 'fashion', group: 'Aqua (pink)', code: '2945397', name: 'Primience Aq 9', tone: 'Aqua · Lv 9', hex: '#798e9c' },
+      { line: 'fashion', group: 'Aqua (pink)', code: '2945396', name: 'Primience Aq 11', tone: 'Aqua · Lv 11', hex: '#a5b8c4' },
+      { line: 'fashion', group: 'Platinum Ash (pink)', code: '2945401', name: 'Primience PA 9', tone: 'Platinum Ash · Lv 9', hex: '#92959c' },
+      { line: 'fashion', group: 'Platinum Ash (pink)', code: '2945400', name: 'Primience PA 11', tone: 'Platinum Ash · Lv 11', hex: '#b9bbc2' },
+      { line: 'fashion', group: 'Lavender Ash (pink)', code: '2945405', name: 'Primience LA 7', tone: 'Lavender Ash · Lv 7', hex: '#615d70' },
+      { line: 'fashion', group: 'Lavender Ash (pink)', code: '2945404', name: 'Primience LA 9', tone: 'Lavender Ash · Lv 9', hex: '#858096' },
+      { line: 'fashion', group: 'Lavender Ash (pink)', code: '2945403', name: 'Primience LA 11', tone: 'Lavender Ash · Lv 11', hex: '#b0abc2' },
+      { line: 'fashion', group: 'Violet (pink)', code: '2945410', name: 'Primience V 7', tone: 'Violet · Lv 7', hex: '#65576e' },
+      { line: 'fashion', group: 'Violet (pink)', code: '2945409', name: 'Primience V 9', tone: 'Violet · Lv 9', hex: '#897894' },
+      { line: 'fashion', group: 'Violet (pink)', code: '2945408', name: 'Primience V 11', tone: 'Violet · Lv 11', hex: '#b4a3c0' },
+      { line: 'fashion', group: 'Control & Clear (pink)', code: '2945448', name: 'Primience CL0', tone: 'Clear · Lv 0', hex: '#e4e4e7' },
+      { line: 'fashion', group: 'Control & Clear (pink)', code: '2945444', name: 'Primience C/V', tone: 'Control Violet', hex: '#54336b' },
+      { line: 'fashion', group: 'Control & Clear (pink)', code: '2945442', name: 'Primience C/BL', tone: 'Control Blue', hex: '#28507a' },
+      { line: 'fashion', group: 'Control & Clear (pink)', code: '2945440', name: 'Primience C/SM', tone: 'Control Smoke', hex: '#4f5359' },
+      { line: 'fashion', group: 'Control & Clear (pink)', code: '2945443', name: 'Primience C/GR', tone: 'Control Green', hex: '#33614a' },
 
-      // 3. ULTIST
-      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93547', name: 'PME UT IV/5', tone: 'Indigo Violet · Lv 5', hex: '#38394f' },
-      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93546', name: 'PME UT IV/7', tone: 'Indigo Violet · Lv 7', hex: '#4b4c63' },
-      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93520', name: 'PME UT IV/9', tone: 'Indigo Violet · Lv 9', hex: '#70718b' },
-      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93545', name: 'PME UT IV/11', tone: 'Indigo Violet · Lv 11', hex: '#9d9eb8' },
-      { line: 'ultist', group: 'ULTIST Indigo Violet (IV)', code: '93544', name: 'PME UT IV/13', tone: 'Indigo Violet · Lv 13', hex: '#c4c5dc' },
-      { line: 'ultist', group: 'ULTIST Sheer Pearl (SP)', code: '3008127', name: 'PME UT SP/7', tone: 'Sheer Pearl · Lv 7', hex: '#636066' },
-      { line: 'ultist', group: 'ULTIST Sheer Pearl (SP)', code: '3008163', name: 'PME UT SP/9', tone: 'Sheer Pearl · Lv 9', hex: '#8a868e' },
-      { line: 'ultist', group: 'ULTIST Sheer Pearl (SP)', code: '3008130', name: 'PME UT SP/11', tone: 'Sheer Pearl · Lv 11', hex: '#b6b2ba' },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008164', name: 'PME UT TG/3', tone: 'Taupe Greige · Lv 3', hex: '#38332f' },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008124', name: 'PME UT TG/5', tone: 'Taupe Greige · Lv 5', hex: '#4d4641' },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008098', name: 'PME UT TG/7', tone: 'Taupe Greige · Lv 7', hex: '#645c56' },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008160', name: 'PME UT TG/9', tone: 'Taupe Greige · Lv 9', hex: '#8a817a' },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008166', name: 'PME UT TG/11', tone: 'Taupe Greige · Lv 11', hex: '#b5aca4' },
-      { line: 'ultist', group: 'ULTIST Taupe Greige (TG)', code: '3008152', name: 'PME UT TG/13', tone: 'Taupe Greige · Lv 13', hex: '#d4ccc4' },
-      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93527', name: 'PME UT CG/7', tone: 'Charcoal Gray · Lv 7', hex: '#4d5054' },
-      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '3008108', name: 'PME UT CG/7 (NEW)', tone: 'Charcoal Gray · Lv 7 (New)', hex: '#55585d' },
-      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '3008149', name: 'PME UT CG/9', tone: 'Charcoal Gray · Lv 9', hex: '#73777c' },
-      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93526', name: 'PME UT CG/11', tone: 'Charcoal Gray · Lv 11', hex: '#9fa4aa' },
-      { line: 'ultist', group: 'ULTIST Charcoal Gray (CG)', code: '93525', name: 'PME UT CG/13', tone: 'Charcoal Gray · Lv 13', hex: '#c5c9ce' },
-      { line: 'ultist', group: 'ULTIST Indigo Blue (IB)', code: '3008094', name: 'PME UT IB/7', tone: 'Indigo Blue · Lv 7', hex: '#435263' },
-      { line: 'ultist', group: 'ULTIST Indigo Blue (IB)', code: '3008158', name: 'PME UT IB/9', tone: 'Indigo Blue · Lv 9', hex: '#68798c' },
-      { line: 'ultist', group: 'ULTIST Indigo Blue (IB)', code: '3008143', name: 'PME UT IB/11', tone: 'Indigo Blue · Lv 11', hex: '#95a6ba' },
-      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93540', name: 'PME UT BG/5', tone: 'Beige Greige · Lv 5', hex: '#544c43' },
-      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93519', name: 'PME UT BG/9', tone: 'Beige Greige · Lv 9', hex: '#8f8375' },
-      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93535', name: 'PME UT BG/11', tone: 'Beige Greige · Lv 11', hex: '#baae9f' },
-      { line: 'ultist', group: 'ULTIST Beige Greige (BG)', code: '93534', name: 'PME UT BG/13', tone: 'Beige Greige · Lv 13', hex: '#dad0c3' },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '93507', name: 'PME UT CB/3', tone: 'Cacao Brown · Lv 3', hex: '#342d28' },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '3008141', name: 'PME UT CB/5', tone: 'Cacao Brown · Lv 5', hex: '#463d37' },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '3008099', name: 'PME UT CB/7', tone: 'Cacao Brown · Lv 7', hex: '#5a5049' },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '3008109', name: 'PME UT CB/9', tone: 'Cool Brown · Lv 9', hex: '#7f736b' },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '93502', name: 'PME UT CB/11', tone: 'Cool Brown · Lv 11', hex: '#ab9e95' },
-      { line: 'ultist', group: 'ULTIST Cacao / Cool Brown (CB)', code: '93501', name: 'PME UT CB/13', tone: 'Cool Brown · Lv 13', hex: '#cfc4bc' },
-      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '93554', name: 'PME UT MP/7', tone: 'Mauve Pink · Lv 7', hex: '#6e525d' },
-      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '3008123', name: 'PME UT MP/9', tone: 'Mauve Pink · Lv 9', hex: '#937380' },
-      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '93553', name: 'PME UT MP/11', tone: 'Mauve Pink · Lv 11', hex: '#be9eab' },
-      { line: 'ultist', group: 'ULTIST Mauve Pink (MP)', code: '93550', name: 'PME UT MP/13', tone: 'Mauve Pink · Lv 13', hex: '#dec2cd' },
-      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008169', name: 'PME UT EBe/5', tone: 'Earth Beige · Lv 5', hex: '#52463b' },
-      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008128', name: 'PME UT EBe/7', tone: 'Earth Beige · Lv 7', hex: '#6c5e50' },
-      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008100', name: 'PME UT EBe/9', tone: 'Earth Beige · Lv 9', hex: '#928272' },
-      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008165', name: 'PME UT EBe/11', tone: 'Earth Beige · Lv 11', hex: '#bdad9c' },
-      { line: 'ultist', group: 'ULTIST Earth Beige (EBe)', code: '3008156', name: 'PME UT EBe/13', tone: 'Earth Beige · Lv 13', hex: '#dcd0c2' },
-      { line: 'ultist', group: 'ULTIST Pure / Clear', code: '93495', name: 'PME UT CL/0', tone: 'ULTIST Clear · Lv 0', hex: '#e4e4e7' },
-      { line: 'ultist', group: 'ULTIST Pure / Clear', code: '93625', name: 'PME UT NAVY', tone: 'ULTIST Pure Navy', hex: '#1e3252' },
-      { line: 'ultist', group: 'ULTIST Pure / Clear', code: '93626', name: 'PME UT CYAN', tone: 'ULTIST Pure Cyan', hex: '#1e6478' }
+      // 3. ULTIST (WHITE BOXES)
+      { line: 'ultist', group: 'Indigo Blue (white)', code: '3008094', name: 'PME UT IB/7', tone: 'Indigo Blue · Lv 7', hex: '#435263' },
+      { line: 'ultist', group: 'Indigo Blue (white)', code: '3008158', name: 'PME UT IB/9', tone: 'Indigo Blue · Lv 9', hex: '#68798c' },
+      { line: 'ultist', group: 'Indigo Blue (white)', code: '3008143', name: 'PME UT IB/11', tone: 'Indigo Blue · Lv 11', hex: '#95a6ba' },
+      { line: 'ultist', group: 'Pure / Control (white)', code: '93626', name: 'PME UT CYAN', tone: 'ULTIST Cyan', hex: '#1e6478' },
+      { line: 'ultist', group: 'Pure / Control (white)', code: '93625', name: 'PME UT NAVY', tone: 'ULTIST Navy', hex: '#1e3252' },
+      { line: 'ultist', group: 'Pure / Control (white)', code: '93495', name: 'PME UT CL/0', tone: 'ULTIST Clear · Lv 0', hex: '#e4e4e7' },
+      { line: 'ultist', group: 'Beige Greige (white)', code: '93540', name: 'PME UT BG/5', tone: 'Beige Greige · Lv 5', hex: '#544c43' },
+      { line: 'ultist', group: 'Beige Greige (white)', code: '93519', name: 'PME UT BG/9', tone: 'Beige Greige · Lv 9', hex: '#8f8375' },
+      { line: 'ultist', group: 'Beige Greige (white)', code: '93535', name: 'PME UT BG/11', tone: 'Beige Greige · Lv 11', hex: '#baae9f' },
+      { line: 'ultist', group: 'Beige Greige (white)', code: '93534', name: 'PME UT BG/13', tone: 'Beige Greige · Lv 13', hex: '#dad0c3' },
+      { line: 'ultist', group: 'Mauve Pink (white)', code: '93554', name: 'PME UT MP/7', tone: 'Mauve Pink · Lv 7', hex: '#6e525d' },
+      { line: 'ultist', group: 'Mauve Pink (white)', code: '3008123', name: 'PME UT MP/9', tone: 'Mauve Pink · Lv 9', hex: '#937380' },
+      { line: 'ultist', group: 'Mauve Pink (white)', code: '93553', name: 'PME UT MP/11', tone: 'Mauve Pink · Lv 11', hex: '#be9eab' },
+      { line: 'ultist', group: 'Mauve Pink (white)', code: '93550', name: 'PME UT MP/13', tone: 'Mauve Pink · Lv 13', hex: '#dec2cd' },
+      { line: 'ultist', group: 'Indigo Violet (white)', code: '93547', name: 'PME UT IV/5', tone: 'Indigo Violet · Lv 5', hex: '#38394f' },
+      { line: 'ultist', group: 'Indigo Violet (white)', code: '93546', name: 'PME UT IV/7', tone: 'Indigo Violet · Lv 7', hex: '#4b4c63' },
+      { line: 'ultist', group: 'Indigo Violet (white)', code: '93520', name: 'PME UT IV/9', tone: 'Indigo Violet · Lv 9', hex: '#70718b' },
+      { line: 'ultist', group: 'Indigo Violet (white)', code: '93545', name: 'PME UT IV/11', tone: 'Indigo Violet · Lv 11', hex: '#9d9eb8' },
+      { line: 'ultist', group: 'Indigo Violet (white)', code: '93544', name: 'PME UT IV/13', tone: 'Indigo Violet · Lv 13', hex: '#c4c5dc' },
+      { line: 'ultist', group: 'Earth Beige (white)', code: '3008169', name: 'PME UT EBe/5', tone: 'Earth Beige · Lv 5', hex: '#52463b' },
+      { line: 'ultist', group: 'Earth Beige (white)', code: '3008128', name: 'PME UT EBe/7', tone: 'Earth Beige · Lv 7', hex: '#6c5e50' },
+      { line: 'ultist', group: 'Earth Beige (white)', code: '3008100', name: 'PME UT EBe/9', tone: 'Earth Beige · Lv 9', hex: '#928272' },
+      { line: 'ultist', group: 'Earth Beige (white)', code: '3008165', name: 'PME UT EBe/11', tone: 'Earth Beige · Lv 11', hex: '#bdad9c' },
+      { line: 'ultist', group: 'Earth Beige (white)', code: '3008156', name: 'PME UT EBe/13', tone: 'Earth Beige · Lv 13', hex: '#dcd0c2' },
+      { line: 'ultist', group: 'Taupe Greige (white)', code: '3008164', name: 'PME UT TG/3', tone: 'Taupe Greige · Lv 3', hex: '#38332f' },
+      { line: 'ultist', group: 'Taupe Greige (white)', code: '3008124', name: 'PME UT TG/5', tone: 'Taupe Greige · Lv 5', hex: '#4d4641' },
+      { line: 'ultist', group: 'Taupe Greige (white)', code: '3008098', name: 'PME UT TG/7', tone: 'Taupe Greige · Lv 7', hex: '#645c56' },
+      { line: 'ultist', group: 'Taupe Greige (white)', code: '3008160', name: 'PME UT TG/9', tone: 'Taupe Greige · Lv 9', hex: '#8a817a' },
+      { line: 'ultist', group: 'Taupe Greige (white)', code: '3008166', name: 'PME UT TG/11', tone: 'Taupe Greige · Lv 11', hex: '#b5aca4' },
+      { line: 'ultist', group: 'Taupe Greige (white)', code: '3008152', name: 'PME UT TG/13', tone: 'Taupe Greige · Lv 13', hex: '#d4ccc4' },
+      { line: 'ultist', group: 'Cacao Brown (white)', code: '93507', name: 'PME UT CB/3', tone: 'Cacao Brown · Lv 3', hex: '#342d28' },
+      { line: 'ultist', group: 'Cacao Brown (white)', code: '3008141', name: 'PME UT CB/5', tone: 'Cacao Brown · Lv 5', hex: '#463d37' },
+      { line: 'ultist', group: 'Cacao Brown (white)', code: '3008099', name: 'PME UT CB/7', tone: 'Cacao Brown · Lv 7', hex: '#5a5049' },
+      { line: 'ultist', group: 'Cacao Brown (white)', code: '3008109', name: 'PME UT CB/9', tone: 'Cool Brown · Lv 9', hex: '#7f736b' },
+      { line: 'ultist', group: 'Cacao Brown (white)', code: '93502', name: 'PME UT CB/11', tone: 'Cool Brown · Lv 11', hex: '#ab9e95' },
+      { line: 'ultist', group: 'Cacao Brown (white)', code: '93501', name: 'PME UT CB/13', tone: 'Cool Brown · Lv 13', hex: '#cfc4bc' },
+      { line: 'ultist', group: 'Charcoal Gray (white)', code: '93527', name: 'PME UT CG/7', tone: 'Charcoal Gray · Lv 7', hex: '#4d5054' },
+      { line: 'ultist', group: 'Charcoal Gray (white)', code: '3008108', name: 'PME UT CG/7 (NEW)', tone: 'Charcoal Gray · Lv 7 (New)', hex: '#55585d' },
+      { line: 'ultist', group: 'Charcoal Gray (white)', code: '3008149', name: 'PME UT CG/9', tone: 'Charcoal Gray · Lv 9', hex: '#73777c' },
+      { line: 'ultist', group: 'Charcoal Gray (white)', code: '93526', name: 'PME UT CG/11', tone: 'Charcoal Gray · Lv 11', hex: '#9fa4aa' },
+      { line: 'ultist', group: 'Charcoal Gray (white)', code: '93525', name: 'PME UT CG/13', tone: 'Charcoal Gray · Lv 13', hex: '#c5c9ce' },
+      { line: 'ultist', group: 'Sheer Pearl (white)', code: '3008127', name: 'PME UT SP/7', tone: 'Sheer Pearl · Lv 7', hex: '#636066' },
+      { line: 'ultist', group: 'Sheer Pearl (white)', code: '3008163', name: 'PME UT SP/9', tone: 'Sheer Pearl · Lv 9', hex: '#8a868e' },
+      { line: 'ultist', group: 'Sheer Pearl (white)', code: '3008130', name: 'PME UT SP/11', tone: 'Sheer Pearl · Lv 11', hex: '#b6b2ba' }
     ];
-
-    const LINE_LABELS = { fashion: 'Primience', enrich: 'Enrich', ultist: 'ULTIST' };
 
     let currentUser = null;
     let clients = [];
@@ -752,13 +820,14 @@
     let bulkQueue = [];
     let selectedStockRow = null;
     let linkedBarcodeRows = [];
+    let pendingImportCsvRows = [];
 
     let stockQrScanner = null;
     let stockScannerActive = false;
     let activeSmTab = 'scan';
     let scannedBarcodeValue = null;
     let pendingLinkBarcode = null;
-    let pendingLinkContext = null; // 'scan' | 'bulk'
+    let pendingLinkContext = null;
     let scannedShadeForSingle = null;
     let scannedShadeForBulk = null;
 
@@ -795,7 +864,6 @@
       } catch (_) {}
     }
 
-    // AUTH
     async function initAuth() {
       const { data: { session } } = await supabase.auth.getSession();
       handleSession(session);
@@ -838,7 +906,6 @@
 
     document.getElementById('logoutBtn').addEventListener('click', () => supabase.auth.signOut());
 
-    // 2-PAGE NAV
     function switchPage(page) {
       const isLog = page === 'log';
       document.getElementById('pageColourLog').classList.toggle('hidden', !isLog);
@@ -859,7 +926,6 @@
     document.getElementById('navColourLogBtn').addEventListener('click', () => switchPage('log'));
     document.getElementById('navStockBtn').addEventListener('click', () => switchPage('stock'));
 
-    // SELECT HELPERS
     function populateShadeSelect(el, placeholder, lineFilter = null) {
       el.innerHTML = `<option value="">${placeholder}</option>`;
       const list = lineFilter ? SHADES.filter(s => s.line === lineFilter) : SHADES;
@@ -894,9 +960,9 @@
     const fashionSel = document.getElementById('primienceFashionSelect');
     const enrichSel  = document.getElementById('primienceEnrichSelect');
     const ultistSel  = document.getElementById('ultistSelect');
-    populateShadeSelect(fashionSel, '+ Primience...', 'fashion');
-    populateShadeSelect(enrichSel,  '+ Enrich...', 'enrich');
-    populateShadeSelect(ultistSel,  '+ ULTIST...', 'ultist');
+    populateShadeSelect(fashionSel, '+ Primience (pink)...', 'fashion');
+    populateShadeSelect(enrichSel,  '+ Enrich (purple)...', 'enrich');
+    populateShadeSelect(ultistSel,  '+ ULTIST (white)...', 'ultist');
 
     [fashionSel, enrichSel, ultistSel].forEach(sel => {
       sel.addEventListener('change', () => {
@@ -907,7 +973,6 @@
       });
     });
 
-    // BARCODE LINKS (DB + LOCAL CACHE + MANAGER MODAL)
     function updateLinkedBarcodeCount() {
       const el = document.getElementById('linkedBarcodeCount');
       if (el) el.textContent = String(linkedBarcodeRows.length);
@@ -1052,6 +1117,202 @@
         alert('Failed to delete barcode link: ' + (err?.message || err));
       } finally {
         delBtn.disabled = false;
+      }
+    });
+
+    // EXPORT & IMPORT CSV (LINE, COLOUR, AMOUNT)
+    function csvEscape(val) {
+      const s = String(val ?? '');
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    document.getElementById('exportStockBtn').addEventListener('click', () => {
+      if (!stockRows.length) {
+        return alert('No stock to export yet.');
+      }
+
+      const header = ['Line', 'Colour', 'Amount'];
+      const lines = [header.map(csvEscape).join(',')];
+
+      stockRows.forEach(r => {
+        const lineName = LINE_LABELS[r.line] || r.line;
+        const grams = Number(r.remaining_grams) || 0;
+        lines.push([lineName, r.shade_name, grams].map(csvEscape).join(','));
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `colorbook-stock-${dateStr}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    function parseSimpleCsv(text) {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(cell.trim());
+          cell = '';
+        } else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+      row.push(cell.trim());
+      if (row.some(c => c !== '')) rows.push(row);
+      return rows;
+    }
+
+    function normalizeLineKey(rawLine) {
+      const l = String(rawLine || '').toLowerCase();
+      if (l.includes('enrich') || l.includes('purple')) return 'enrich';
+      if (l.includes('ultist') || l.includes('white')) return 'ultist';
+      if (l.includes('primience') || l.includes('pink') || l.includes('fashion')) return 'fashion';
+      return 'fashion';
+    }
+
+    document.getElementById('importStockBtn').addEventListener('click', () => {
+      document.getElementById('importStockFileInput').value = '';
+      document.getElementById('importStockFileInput').click();
+    });
+
+    document.getElementById('importStockFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!currentUser) return alert('Not signed in.');
+
+      try {
+        const text = await file.text();
+        const parsed = parseSimpleCsv(text);
+        if (!parsed.length) return alert('CSV file is empty.');
+
+        const firstLower = parsed[0].map(c => c.toLowerCase());
+        const hasHeader = firstLower.some(c => c.includes('line') || c.includes('colour') || c.includes('color') || c.includes('amount'));
+        pendingImportCsvRows = hasHeader ? parsed.slice(1) : parsed;
+
+        document.getElementById('importFileNameLabel').textContent = `${file.name} (${pendingImportCsvRows.length} rows)`;
+        document.querySelector('input[name="importStockMode"][value="add"]').checked = true;
+        document.getElementById('importStockModal').classList.add('open');
+      } catch (err) {
+        alert('Could not read CSV file: ' + (err?.message || err));
+      }
+    });
+
+    function closeImportStockModal() {
+      pendingImportCsvRows = [];
+      document.getElementById('importStockModal').classList.remove('open');
+    }
+
+    document.getElementById('closeImportStockModalBtn').addEventListener('click', closeImportStockModal);
+    document.getElementById('cancelImportStockBtn').addEventListener('click', closeImportStockModal);
+
+    document.getElementById('confirmImportStockBtn').addEventListener('click', async () => {
+      if (!currentUser || !pendingImportCsvRows.length) return;
+
+      const mode = document.querySelector('input[name="importStockMode"]:checked')?.value || 'add';
+      if (mode === 'clear' && !confirm('Delete ALL existing stock before importing this file?')) {
+        return;
+      }
+
+      const btn = document.getElementById('confirmImportStockBtn');
+      btn.disabled = true;
+
+      try {
+        if (mode === 'clear') {
+          const { error: delError } = await withTimeout(
+            supabase
+              .from('dye_stock')
+              .delete()
+              .eq('user_id', currentUser.id)
+          );
+          if (delError) {
+            alert('Failed to clear previous stock: ' + delError.message);
+            return;
+          }
+          stockRows = [];
+          renderStock();
+        }
+
+        const aggregated = new Map();
+        const skipped = [];
+
+        for (const cols of pendingImportCsvRows) {
+          const rawLine = cols[0] || '';
+          const rawColour = cols[1] || '';
+          const rawAmount = cols[2] ?? '';
+          if (!rawColour && rawAmount === '') continue;
+
+          const grams = Number(String(rawAmount).replace(/[^0-9.-]/g, ''));
+          if (Number.isNaN(grams) || grams < 0) {
+            skipped.push(`${rawColour || 'Row'} (invalid amount)`);
+            continue;
+          }
+
+          const lineKey = normalizeLineKey(rawLine);
+          const matchedShade = SHADES.find(
+            s => s.name.toLowerCase() === rawColour.toLowerCase() && (!rawLine || s.line === lineKey)
+          ) || SHADES.find(
+            s => s.name.toLowerCase() === rawColour.toLowerCase()
+          );
+
+          if (!matchedShade) {
+            skipped.push(rawColour || 'Unknown colour');
+            continue;
+          }
+
+          const prev = aggregated.get(matchedShade.code);
+          if (prev) prev.grams += grams;
+          else aggregated.set(matchedShade.code, { shade: matchedShade, grams });
+        }
+
+        let importedCount = 0;
+        for (const { shade, grams } of aggregated.values()) {
+          const existing = stockRows.find(r => r.item_code === shade.code);
+          const finalGrams = mode === 'add'
+            ? Math.max(0, (existing ? Number(existing.remaining_grams) : 0) + grams)
+            : Math.max(0, grams);
+
+          const ok = await setShadeGrams(shade, finalGrams);
+          if (ok) importedCount++;
+        }
+
+        await loadStock();
+        closeImportStockModal();
+        alert(
+          `Imported ${importedCount} shade${importedCount === 1 ? '' : 's'}.` +
+          (skipped.length ? `\nSkipped: ${skipped.join(', ')}` : '')
+        );
+      } catch (err) {
+        alert('Failed to import CSV: ' + (err?.message || err));
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -1217,7 +1478,6 @@
 
     document.getElementById('stockSearchInput').addEventListener('input', renderStock);
 
-    // STOCK MANAGER MODAL (SCAN / BULK ADD / USED)
     async function openStockManager(tab = 'scan') {
       await Promise.all([loadStock(), loadBarcodeLinks()]);
       document.getElementById('stockManagerModal').classList.add('open');
@@ -1394,7 +1654,6 @@
       }
     });
 
-    // Bulk Scan Qty Stepper & Queue
     document.getElementById('bulkQtyMinusBtn').addEventListener('click', () => {
       const inp = document.getElementById('bulkScanQtyInput');
       inp.value = Math.max(1, (Number(inp.value) || 1) - 1);
@@ -1462,7 +1721,6 @@
       }
     });
 
-    // Used / Scale Weigh Tab
     const sealedInput = document.getElementById('sealedTubeWeightInput');
     const tareInput = document.getElementById('emptyTareWeightInput');
     if (localStorage.getItem('colorbook_empty_tare')) tareInput.value = localStorage.getItem('colorbook_empty_tare');
@@ -1557,7 +1815,6 @@
       }
     }
 
-    // PHOTO LIGHTBOX
     const photoLightbox = document.getElementById('photoLightbox');
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxCaption = document.getElementById('lightboxCaption');
@@ -1573,7 +1830,6 @@
       if (e.target === photoLightbox) photoLightbox.classList.remove('open');
     });
 
-    // COLOUR LOG
     async function loadClients() {
       const { data, error } = await withTimeout(
         supabase.from('clients').select('*').order('created_at', { ascending: false })
@@ -1701,7 +1957,6 @@
       openPhotoLightbox(fig.dataset.previewUrl, fig.dataset.previewLabel);
     });
 
-    // Mixer
     function addShadeToMixer(shade, grams = 30, dev = '6%') {
       const existing = mixerItems.find(m => m.shade.code === shade.code && m.dev === dev);
       if (existing) existing.grams += grams;
@@ -1770,7 +2025,6 @@
     });
     document.getElementById('ratioSlider').addEventListener('input', renderMixer);
 
-    // Visit Scanner
     document.getElementById('openVisitScannerBtn').addEventListener('click', async () => {
       document.getElementById('visitScannerBox').classList.remove('hidden');
       if (!visitQrScanner) visitQrScanner = new Html5Qrcode('visitReader');
@@ -1798,7 +2052,6 @@
     }
     document.getElementById('closeVisitScannerBtn').addEventListener('click', pauseVisitScanner);
 
-    // Modals & Save
     document.getElementById('openNewClientBtn').addEventListener('click', () => document.getElementById('newClientModal').classList.add('open'));
     document.getElementById('closeNewClientBtn').addEventListener('click', () => document.getElementById('newClientModal').classList.remove('open'));
 
